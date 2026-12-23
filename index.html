@@ -643,25 +643,33 @@ window.toggleMysteryForm = () => {
 document.getElementById('mystery-form')?.classList.toggle('hidden');
 };
 
-window.addMysteryEntry = (e) => {
-e.preventDefault();
-state.mystery.unshift({
-id: Date.now(),
-employee: document.getElementById('m-employee').value.trim(),
-store: document.getElementById('m-store').value.trim(),
-score: Number(document.getElementById('m-score').value),
-passScore: Number(document.getElementById('m-pass').value),
-comment: document.getElementById('m-comment').value.trim()
-});
-saveState();
-renderAll();
-};
+window.addMysteryEntry = async (e) => {
+        e.preventDefault();
+        state.mystery.unshift({
+          id: Date.now(),
+          employee: document.getElementById('m-employee').value.trim(),
+          store: document.getElementById('m-store').value.trim(),
+          score: Number(document.getElementById('m-score').value),
+          passScore: Number(document.getElementById('m-pass').value),
+          comment: document.getElementById('m-comment').value.trim()
+        });
+        if (typeof saveCloudState === 'function') {
+          await saveCloudState();
+        } else {
+          saveState();
+        }
+        renderAll();
+      };
 
-window.deleteMysteryEntry = (id) => {
-state.mystery = state.mystery.filter(m => m.id !== id);
-saveState();
-renderAll();
-};
+      window.deleteMysteryEntry = async (id) => {
+        state.mystery = state.mystery.filter(m => m.id !== id);
+        if (typeof saveCloudState === 'function') {
+          await saveCloudState();
+        } else {
+          saveState();
+        }
+        renderAll();
+      };
 
     function renderTeam() {
       document.getElementById('tab-team').innerHTML = `
@@ -851,5 +859,45 @@ renderAll();
       applyTheme(state.activeThemeKey);
     }
   </script>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    onSnapshot
+  } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCn_RmwGBkno8oatg8e013fTM3IGWzC28Y",
+    authDomain: "samsung-9b0b9.firebaseapp.com",
+    projectId: "samsung-9b0b9",
+    storageBucket: "samsung-9b0b9.firebasestorage.app",
+    messagingSenderId: "977252209925",
+    appId: "1:977252209925:web:9958bc78d0cd382935936c",
+    measurementId: "G-L50GTYQ3P9"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const portalDocRef = doc(db, 'portals', 'samsung-mobile');
+
+  window.saveCloudState = async () => {
+    localStorage.setItem('mx_portal_state', JSON.stringify(state));
+    await setDoc(portalDocRef, { mystery: state.mystery || [] }, { merge: true });
+  };
+
+  onSnapshot(portalDocRef, (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (Array.isArray(data.mystery)) {
+      state.mystery = data.mystery;
+      localStorage.setItem('mx_portal_state', JSON.stringify(state));
+      if (typeof renderAll === 'function' && currentUser) {
+        renderAll();
+      }
+    }
+  });
+</script>
 </body>
 </html>
