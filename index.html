@@ -517,15 +517,21 @@
           <h3 class="font-bold text-lg mb-4">Выполнение по линейкам</h3>
           <div class="space-y-4">
             ${state.reports.map(r => {
-              const p = r.plan ? Math.min(100, Math.round((r.fact / r.plan) * 100)) : 0;
+              const plan = Number(r.plan) || 0;
+              const fact = Number(r.fact) || 0;
+              const computedPct = plan ? Math.round((fact / plan) * 100) : 0;
+              const p = (r.customPct !== undefined && r.customPct !== null && r.customPct !== '')
+                ? Number(r.customPct)
+                : computedPct;
+              const barW = Math.max(0, Math.min(100, p));
               return `
                 <div>
                   <div class="flex justify-between text-sm font-medium mb-1">
                     <span>${escapeHtml(r.model)}</span>
-                    <span>${r.fact} / ${r.plan} (${p}%)</span>
+                    <span>${fact} / ${plan} (${p}%)</span>
                   </div>
                   <div class="w-full h-3 rounded-full subtle-bg overflow-hidden">
-                    <div class="h-full rounded-full" style="width:${p}%; background: var(--brand-color);"></div>
+                    <div class="h-full rounded-full" style="width:${barW}%; background: var(--brand-color);"></div>
                   </div>
                 </div>
               `;
@@ -649,12 +655,47 @@
         <h2 class="text-2xl font-bold">Отчёты по продажам и текстовые отчёты</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           ${state.reports.map(r => {
-            const p = r.plan ? Math.round((r.fact / r.plan) * 100) : 0;
+            const plan = Number(r.plan) || 0;
+            const fact = Number(r.fact) || 0;
+            const computedPct = plan ? Math.round((fact / plan) * 100) : 0;
+            const p = (r.customPct !== undefined && r.customPct !== null && r.customPct !== '')
+              ? Number(r.customPct)
+              : computedPct;
             return `
-              <div class="card p-5 space-y-2">
+              <div class="card p-5 space-y-3">
                 <div class="text-sm font-bold">${escapeHtml(r.model)}</div>
                 <div class="text-3xl font-extrabold" style="color: var(--brand-color);">${p}%</div>
-                <div class="text-xs muted">Факт: <b>${r.fact}</b> / План: <b>${r.plan}</b></div>
+                <div class="text-xs muted">Факт: <b>${fact}</b> / План: <b>${plan}</b></div>
+                ${isAdmin ? `
+                  <div class="pt-3 border-t border-theme space-y-2">
+                    <div>
+                      <label class="block text-[11px] muted mb-1">Название линейки</label>
+                      <input id="rep-model-${r.id}" type="text" value="${escapeHtml(r.model)}" class="input-field py-1.5 px-2.5 text-sm" />
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <div>
+                        <label class="block text-[11px] muted mb-1">Факт</label>
+                        <input id="rep-fact-${r.id}" type="number" min="0" value="${fact}" class="input-field py-1.5 px-2.5 text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] muted mb-1">План</label>
+                        <input id="rep-plan-${r.id}" type="number" min="0" value="${plan}" class="input-field py-1.5 px-2.5 text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] muted mb-1">% (вручную)</label>
+                        <input id="rep-pct-${r.id}" type="number" min="0" max="999" value="${p}" class="input-field py-1.5 px-2.5 text-sm" />
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" onclick="saveReportSales(${r.id})" class="btn-brand flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                        Сохранить
+                      </button>
+                      <button type="button" onclick="resetReportPct(${r.id})" class="px-3 py-2 rounded-xl text-xs border border-theme cursor-pointer" title="Считать % автоматически по факту и плану">
+                        Авто %
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('')}
@@ -716,6 +757,33 @@
       rep.completedBy[memberKey] = Boolean(checked);
       await persistState();
       renderReports();
+    };
+
+    window.saveReportSales = async (id) => {
+      const rep = state.reports.find(r => r.id === id);
+      if (!rep) return;
+      const modelVal = document.getElementById(`rep-model-${id}`)?.value.trim();
+      const factVal = Number(document.getElementById(`rep-fact-${id}`)?.value);
+      const planVal = Number(document.getElementById(`rep-plan-${id}`)?.value);
+      const pctVal = Number(document.getElementById(`rep-pct-${id}`)?.value);
+
+      rep.model = modelVal || rep.model;
+      rep.fact = Number.isFinite(factVal) && factVal >= 0 ? factVal : 0;
+      rep.plan = Number.isFinite(planVal) && planVal >= 0 ? planVal : 0;
+      rep.customPct = Number.isFinite(pctVal) && pctVal >= 0 ? pctVal : null;
+
+      await persistState();
+      renderAll();
+      switchTab(currentTab);
+    };
+
+    window.resetReportPct = async (id) => {
+      const rep = state.reports.find(r => r.id === id);
+      if (!rep) return;
+      delete rep.customPct;
+      await persistState();
+      renderAll();
+      switchTab(currentTab);
     };
 
     window.deleteTextReport = async (id) => {
