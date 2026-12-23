@@ -88,9 +88,41 @@
     .muted { color: var(--text-muted); }
     .subtle-bg { background-color: var(--bg-subtle); }
     .border-theme { border-color: var(--border-color); }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 45;
+      display: none;
+    }
+    #snow-canvas.active {
+      display: block;
+    }
+    #snow-toggle-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 60;
+      backdrop-filter: blur(10px);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <button
+    id="snow-toggle-btn"
+    type="button"
+    onclick="toggleSnow()"
+    class="card px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md"
+    title="Включить или выключить снег"
+    aria-pressed="true"
+  >
+    <span id="snow-btn-icon">❄️</span>
+    <span id="snow-btn-label">Снег: ВКЛ</span>
+  </button>
 
   <!-- ==================== ЭКРАН ВХОДА (WHITELIST ПО ПОЧТЕ) ==================== -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
@@ -1293,6 +1325,157 @@
       await persistState();
       renderAll();
     };
+
+
+    // ==================== ИНТЕРАКТИВНЫЙ СНЕГ ====================
+    const SNOW_STORAGE_KEY = 'samsung_mx_snow_enabled';
+    let snowEnabled = localStorage.getItem(SNOW_STORAGE_KEY) !== 'false';
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+    const snowflakes = [];
+    const snowPointer = { x: -9999, y: -9999, active: false };
+    let snowAnimId = null;
+
+    function resizeSnowCanvas() {
+      if (!snowCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowCanvas.width = Math.floor(window.innerWidth * dpr);
+      snowCanvas.height = Math.floor(window.innerHeight * dpr);
+      if (snowCtx) {
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    function createFlake(randomY = true) {
+      const w = window.innerWidth || 1280;
+      const h = window.innerHeight || 800;
+      const r = 1.4 + Math.random() * 3.2;
+      return {
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : -10 - Math.random() * 40,
+        r,
+        vy: 0.7 + r * 0.45 + Math.random() * 0.6,
+        vx: (Math.random() - 0.5) * 0.6,
+        swingPhase: Math.random() * Math.PI * 2,
+        swingSpeed: 0.012 + Math.random() * 0.02,
+        opacity: 0.45 + Math.random() * 0.5
+      };
+    }
+
+    function initSnowflakes() {
+      snowflakes.length = 0;
+      const count = Math.min(160, Math.max(60, Math.floor((window.innerWidth || 1280) / 10)));
+      for (let i = 0; i < count; i++) {
+        snowflakes.push(createFlake(true));
+      }
+    }
+
+    function updateSnowButtonUI() {
+      const btn = document.getElementById('snow-toggle-btn');
+      const icon = document.getElementById('snow-btn-icon');
+      const label = document.getElementById('snow-btn-label');
+      if (!btn || !icon || !label) return;
+      btn.setAttribute('aria-pressed', snowEnabled ? 'true' : 'false');
+      icon.textContent = snowEnabled ? '❄️' : '🌨️';
+      label.textContent = snowEnabled ? 'Снег: ВКЛ' : 'Снег: ВЫКЛ';
+      btn.style.borderColor = snowEnabled ? 'var(--brand-color)' : 'var(--border-color)';
+    }
+
+    function stepSnow() {
+      if (!snowEnabled || !snowCtx || !snowCanvas) {
+        snowAnimId = null;
+        return;
+      }
+      const w = window.innerWidth || 1280;
+      const h = window.innerHeight || 800;
+      snowCtx.clearRect(0, 0, w, h);
+
+      const isDark = (state.activeThemeKey || '').includes('oled') || (state.activeThemeKey || '').includes('graphite');
+
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
+        f.swingPhase += f.swingSpeed;
+        const sway = Math.sin(f.swingPhase) * 0.55;
+
+        let pushX = 0;
+        let pushY = 0;
+        if (snowPointer.active) {
+          const dx = f.x - snowPointer.x;
+          const dy = f.y - snowPointer.y;
+          const distSq = dx * dx + dy * dy;
+          const radius = 115;
+          if (distSq > 0.1 && distSq < radius * radius) {
+            const dist = Math.sqrt(distSq);
+            const force = (1 - dist / radius) * 2.4;
+            pushX = (dx / dist) * force;
+            pushY = (dy / dist) * force * 0.5;
+          }
+        }
+
+        f.x += f.vx + sway + pushX;
+        f.y += f.vy + pushY;
+
+        if (f.x < -15) f.x = w + 15;
+        if (f.x > w + 15) f.x = -15;
+        if (f.y > h + 15) {
+          snowflakes[i] = createFlake(false);
+          continue;
+        }
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = isDark
+          ? `rgba(226, 232, 240, ${f.opacity})`
+          : `rgba(255, 255, 255, ${Math.min(0.95, f.opacity + 0.25)})`;
+        snowCtx.shadowColor = isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(20, 40, 160, 0.22)';
+        snowCtx.shadowBlur = 4;
+        snowCtx.fill();
+      }
+      snowCtx.shadowBlur = 0;
+      snowAnimId = requestAnimationFrame(stepSnow);
+    }
+
+    window.toggleSnow = () => {
+      snowEnabled = !snowEnabled;
+      localStorage.setItem(SNOW_STORAGE_KEY, String(snowEnabled));
+      updateSnowButtonUI();
+      if (snowEnabled) {
+        snowCanvas?.classList.add('active');
+        resizeSnowCanvas();
+        if (!snowflakes.length) initSnowflakes();
+        if (!snowAnimId) snowAnimId = requestAnimationFrame(stepSnow);
+      } else {
+        snowCanvas?.classList.remove('active');
+        if (snowAnimId) {
+          cancelAnimationFrame(snowAnimId);
+          snowAnimId = null;
+        }
+        if (snowCtx && snowCanvas) {
+          snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        }
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      resizeSnowCanvas();
+      initSnowflakes();
+    });
+    window.addEventListener('pointermove', (e) => {
+      snowPointer.x = e.clientX;
+      snowPointer.y = e.clientY;
+      snowPointer.active = true;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => {
+      snowPointer.active = false;
+    });
+
+    resizeSnowCanvas();
+    initSnowflakes();
+    updateSnowButtonUI();
+    if (snowEnabled && snowCanvas) {
+      snowCanvas.classList.add('active');
+      snowAnimId = requestAnimationFrame(stepSnow);
+    }
 
     const savedEmail = sessionStorage.getItem('mx_user_email');
     if (savedEmail) {
