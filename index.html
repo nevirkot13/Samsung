@@ -397,7 +397,7 @@
   const customImg = localStorage.getItem('mx_schedule_img');
   const imgSrc = customImg || 'Grafik.png';
 
-  document.getElementById('tab-schedule').innerHTML = '
+  document.getElementById('tab-schedule').innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-2xl font-bold">График работы</h2>
       ${isAdmin ? '<label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">📤 Предпросмотр с компьютера<input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" /></label>' : ''}
@@ -407,7 +407,7 @@
       <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.</div>
       ${isAdmin ? '<p class="text-xs muted mt-3">💡 Кнопка выше показывает фото только в вашем браузере. Для всей команды обновите файл <b>Grafik.png</b> в репозитории.</p>' : ''}
     </div>
-  ';
+  `;
 }
 
 window.previewSchedulePhoto = (input) => {
