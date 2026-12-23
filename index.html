@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samsung MX Hub — Внутренний портал команды</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: 'var(--brand-color)',
+            brandHover: 'var(--brand-hover)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-page: #f4f6fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --brand-color: #1428a0;
+      --brand-hover: #0f1f7a;
+      --accent-color: #0284c7;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-brand {
+      background-color: var(--brand-color);
+      color: #ffffff;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+    .btn-brand:hover {
+      background-color: var(--brand-hover);
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .nav-btn.active {
+      background-color: var(--brand-color);
+      color: #ffffff;
+    }
+    .nav-btn:not(.active):hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .input-field {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.9rem;
+      width: 100%;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--brand-color);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-color) 18%, transparent);
+    }
+
+    .muted { color: var(--text-muted); }
+    .subtle-bg { background-color: var(--bg-subtle); }
+    .border-theme { border-color: var(--border-color); }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== ЭКРАН ВХОДА (WHITELIST ПО ПОЧТЕ) ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-white text-lg" style="background: var(--brand-color);">S</div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Samsung MX Hub</h1>
+          <p class="text-xs muted">Закрытый рабочий портал отдела смартфонов</p>
+        </div>
+      </div>
+
+      <p class="text-sm muted mb-5">
+        Доступ открыт только для 10 сотрудников из белого списка. Введите вашу рабочую почту (например, <b>admin@samsung-team.ru</b> для входа с правами администратора).
+      </p>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider muted mb-1.5">Электронная почта</label>
+          <input type="email" id="login-email" required placeholder="name@samsung-team.ru" class="input-field" />
+        </div>
+        <div id="admin-pass-wrap" class="hidden">
+          <label class="block text-xs font-semibold uppercase tracking-wider muted mb-1.5">Пароль администратора (PIN)</label>
+          <input type="password" id="login-pin" placeholder="Введите PIN (по умолчанию 1428)" class="input-field" />
+        </div>
+        <div id="auth-error" class="hidden text-xs font-medium text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg p-3"></div>
+        <button type="submit" class="btn-brand w-full py-3 rounded-xl font-semibold text-sm cursor-pointer">
+          Войти на портал
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-theme text-xs muted space-y-1">
+        <p>💡 <b>Демо-доступ администратора:</b> <code class="subtle-bg px-1.5 py-0.5 rounded">admin@samsung-team.ru</code> (PIN: <code class="subtle-bg px-1.5 py-0.5 rounded">1428</code>)</p>
+        <p>💡 <b>Демо-сотрудник:</b> <code class="subtle-bg px-1.5 py-0.5 rounded">alexey.petrov@samsung-team.ru</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ОСНОВНОЙ ПОРТАЛ ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Боковая панель -->
+    <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-theme p-4 flex flex-col gap-4" style="background-color: var(--bg-card);">
+      <div class="flex items-center justify-between lg:justify-start gap-3 px-1">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-white" style="background: var(--brand-color);">S</div>
+          <div>
+            <div class="font-bold text-sm leading-tight" id="brand-title">Samsung MX Hub</div>
+            <div class="text-[11px] muted">Mobile Experience</div>
+          </div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+        <button data-tab="dashboard" class="nav-btn active flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">📊 Обзор</button>
+        <button data-tab="tasks" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">✅ Задачи</button>
+        <button data-tab="reports" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">📈 Отчёты</button>
+        <button data-tab="audits" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">🏪 Проверки точек</button>
+        <button data-tab="mystery" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">🕵️ Тайный покупатель</button>
+        <button data-tab="team" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">👥 Команда (10)</button>
+        <button data-tab="admin" id="admin-tab-btn" class="nav-btn hidden items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">⚙️ Админ-панель и дизайн</button>
+      </nav>
+
+      <div class="mt-auto pt-4 border-t border-theme space-y-3">
+        <div class="subtle-bg rounded-xl p-3">
+          <div class="text-xs font-semibold truncate" id="current-user-name">—</div>
+          <div class="text-[11px] muted truncate" id="current-user-email">—</div>
+          <div class="mt-1.5 inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full text-white" id="current-user-role" style="background: var(--brand-color);">Сотрудник</div>
+        </div>
+        <button id="logout-btn" class="w-full py-2 rounded-xl text-xs font-semibold border border-theme hover:bg-red-500/10 hover:text-red-500 transition cursor-pointer">
+          Выйти
+        </button>
+      </div>
+    </aside>
+
+    <!-- Контент -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+      <!-- Баннер объявлений -->
+      <div id="banner-box" class="mb-6 rounded-2xl p-4 text-white flex items-center justify-between gap-4 shadow-sm" style="background: linear-gradient(135deg, var(--brand-color), var(--accent-color));">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">📢</span>
+          <span id="banner-text" class="text-sm font-medium"></span>
+        </div>
+        <span class="text-[11px] uppercase tracking-wider font-bold bg-white/20 px-2.5 py-1 rounded-full shrink-0" id="active-theme-badge">Тема</span>
+      </div>
+
+      <!-- Вкладки -->
+      <section id="tab-dashboard" class="tab-panel space-y-6"></section>
+      <section id="tab-tasks" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-reports" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-audits" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-mystery" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-team" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-admin" class="tab-panel hidden space-y-6"></section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'samsung_mx_hub_v2';
+
+    const PRESET_THEMES = {
+      samsung_classic: {
+        name: 'Samsung Classic (Светлая)',
+        bgPage: '#f4f6fa', bgCard: '#ffffff', bgSubtle: '#f1f5f9',
+        textMain: '#0f172a', textMuted: '#64748b', border: '#e2e8f0',
+        brand: '#1428a0', brandHover: '#0f1f7a', accent: '#0284c7'
+      },
+      midnight_oled: {
+        name: 'Midnight OLED (Тёмная)',
+        bgPage: '#090d16', bgCard: '#111827', bgSubtle: '#1e293b',
+        textMain: '#f8fafc', textMuted: '#94a3b8', border: '#334155',
+        brand: '#3b82f6', brandHover: '#2563eb', accent: '#38bdf8'
+      },
+      graphite_pro: {
+        name: 'Graphite Pro (Графит)',
+        bgPage: '#18181b', bgCard: '#27272a', bgSubtle: '#3f3f46',
+        textMain: '#fafafa', textMuted: '#a1a1aa', border: '#52525b',
+        brand: '#10b981', brandHover: '#059669', accent: '#06b6d4'
+      },
+      rose_titanium: {
+        name: 'Titanium Sand (Тёплая)',
+        bgPage: '#faf7f5', bgCard: '#ffffff', bgSubtle: '#f5efe9',
+        textMain: '#292524', textMuted: '#78716c', border: '#e7e0d9',
+        brand: '#9a3412', brandHover: '#7c2d12', accent: '#d97706'
+      }
+    };
+
+    const DEFAULT_STATE = {
+      portalTitle: 'Samsung MX Hub',
+      banner: 'Фокус недели: старт продаж Galaxy S26 — проверить демо-зоны и выкладку до пятницы!',
+      adminPin: '1428',
+      activeThemeKey: 'samsung_classic',
+      themes: JSON.parse(JSON.stringify(PRESET_THEMES)),
+      // Белый список на 10 человек (почта + имя + роль)
+      users: [
+        { email: 'admin@samsung-team.ru', name: 'Вы (Руководитель MX)', role: 'admin', store: 'Офис / Куратор' },
+        { email: 'alexey.petrov@samsung-team.ru', name: 'Алексей Петров', role: 'member', store: 'ТЦ Авиапарк' },
+        { email: 'maria.ivanova@samsung-team.ru', name: 'Мария Иванова', role: 'member', store: 'ТЦ Метрополис' },
+        { email: 'dmitry.sokolov@samsung-team.ru', name: 'Дмитрий Соколов', role: 'member', store: 'ТЦ Европейский' },
+        { email: 'elena.kuznetsova@samsung-team.ru', name: 'Елена Кузнецова', role: 'member', store: 'ТЦ Атриум' },
+        { email: 'igor.smirnov@samsung-team.ru', name: 'Игорь Смирнов', role: 'member', store: 'ТЦ Охотный Ряд' },
+        { email: 'anna.morozova@samsung-team.ru', name: 'Анна Морозова', role: 'member', store: 'ТЦ Вегас' },
+        { email: 'sergey.volkov@samsung-team.ru', name: 'Сергей Волков', role: 'member', store: 'ТЦ Колумбус' },
+        { email: 'olga.fedorova@samsung-team.ru', name: 'Ольга Фёдорова', role: 'member', store: 'ТЦ Ривьера' },
+        { email: 'maxim.lebedev@samsung-team.ru', name: 'Максим Лебедев', role: 'member', store: 'ТЦ Мега Химки' }
+      ],
+      tasks: [
+        { id: 1, title: 'Обновить ценники на линейку Galaxy S', assignee: 'Алексей Петров', status: 'В работе', due: 'Сегодня' },
+        { id: 2, title: 'Проверить заряд демо-образцов Galaxy Z Flip', assignee: 'Мария Иванова', status: 'Готово', due: 'Вчера' },
+        { id: 3, title: 'Отправить фотоотчёт по POS-материалам', assignee: 'Дмитрий Соколов', status: 'Ожидает', due: 'Завтра' }
+      ],
+      reports: [
+        { id: 1, model: 'Galaxy S Series', plan: 120, fact: 108 },
+        { id: 2, model: 'Galaxy Z Series', plan: 45, fact: 41 },
+        { id: 3, model: 'Galaxy A Series', plan: 260, fact: 249 }
+      ],
+      audits: [
+        { id: 1, store: 'ТЦ Авиапарк', score: '96%', status: 'Пройдена', date: '22.12.2026' },
+        { id: 2, store: 'ТЦ Метрополис', score: '89%', status: 'Замечания', date: '21.12.2026' },
+        { id: 3, store: 'ТЦ Европейский', score: '98%', status: 'Пройдена', date: '20.12.2026' }
+      ],
+      mystery: [
+        { id: 1, store: 'ТЦ Атриум', score: 94, comment: 'Отличная презентация Galaxy AI и Trade-in.' },
+        { id: 2, store: 'ТЦ Вегас', score: 82, comment: 'Не предложили аксессуары при покупке.' },
+        { id: 3, store: 'ТЦ Колумбус', score: 97, comment: 'Безупречное приветствие и знание моделей.' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+    let currentUser = null;
+    let currentTab = 'dashboard';
+
+    function applyTheme(themeKey) {
+      const t = state.themes[themeKey] || state.themes.samsung_classic;
+      const root = document.documentElement;
+      root.style.setProperty('--bg-page', t.bgPage);
+      root.style.setProperty('--bg-card', t.bgCard);
+      root.style.setProperty('--bg-subtle', t.bgSubtle);
+      root.style.setProperty('--text-main', t.textMain);
+      root.style.setProperty('--text-muted', t.textMuted);
+      root.style.setProperty('--border-color', t.border);
+      root.style.setProperty('--brand-color', t.brand);
+      root.style.setProperty('--brand-hover', t.brandHover);
+      root.style.setProperty('--accent-color', t.accent);
+      document.getElementById('active-theme-badge').textContent = t.name;
+    }
+
+    // ==================== АВТОРИЗАЦИЯ ====================
+    const loginEmailInput = document.getElementById('login-email');
+    const adminPassWrap = document.getElementById('admin-pass-wrap');
+    const authError = document.getElementById('auth-error');
+
+    loginEmailInput.addEventListener('input', () => {
+      const email = loginEmailInput.value.trim().toLowerCase();
+      const user = state.users.find(u => u.email.toLowerCase() === email);
+      if (user && user.role === 'admin') {
+        adminPassWrap.classList.remove('hidden');
+      } else {
+        adminPassWrap.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      authError.classList.add('hidden');
+      const email = loginEmailInput.value.trim().toLowerCase();
+      const pin = document.getElementById('login-pin').value.trim();
+
+      const found = state.users.find(u => u.email.toLowerCase() === email);
+      if (!found) {
+        authError.textContent = 'Доступ запрещён: этой почты нет в белом списке (10 человек). Обратитесь к администратору.';
+        authError.classList.remove('hidden');
+        return;
+      }
+
+      if (found.role === 'admin' && pin !== state.adminPin) {
+        authError.textContent = 'Неверный PIN-код администратора.';
+        authError.classList.remove('hidden');
+        return;
+      }
+
+      currentUser = found;
+      sessionStorage.setItem('mx_user_email', found.email);
+      enterApp();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('mx_user_email');
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    });
+
+    function enterApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('brand-title').textContent = state.portalTitle;
+      document.getElementById('banner-text').textContent = state.banner;
+      document.getElementById('current-user-name').textContent = currentUser.name;
+      document.getElementById('current-user-email').textContent = currentUser.email;
+      const roleEl = document.getElementById('current-user-role');
+      const adminTabBtn = document.getElementById('admin-tab-btn');
+
+      if (currentUser.role === 'admin') {
+        roleEl.textContent = 'Администратор';
+        adminTabBtn.classList.remove('hidden');
+        adminTabBtn.classList.add('flex');
+      } else {
+        roleEl.textContent = 'Сотрудник';
+        adminTabBtn.classList.add('hidden');
+        adminTabBtn.classList.remove('flex');
+      }
+
+      applyTheme(state.activeThemeKey);
+      renderAll();
+      switchTab('dashboard');
+    }
+
+    // ==================== НАВИГАЦИЯ ====================
+    document.querySelectorAll('#sidebar-nav button').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('#sidebar-nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tab}`);
+      });
+    }
+
+    // ==================== РЕНДЕР РАЗДЕЛОВ ====================
+    function renderAll() {
+      document.getElementById('brand-title').textContent = state.portalTitle;
+      document.getElementById('banner-text').textContent = state.banner;
+      renderDashboard();
+      renderTasks();
+      renderReports();
+      renderAudits();
+      renderMystery();
+      renderTeam();
+      if (currentUser && currentUser.role === 'admin') renderAdmin();
+    }
+
+    function renderDashboard() {
+      const totalFact = state.reports.reduce((s, r) => s + Number(r.fact), 0);
+      const totalPlan = state.reports.reduce((s, r) => s + Number(r.plan), 0);
+      const pct = totalPlan ? Math.round((totalFact / totalPlan) * 100) : 0;
+      const avgMystery = state.mystery.length
+        ? Math.round(state.mystery.reduce((s, m) => s + Number(m.score), 0) / state.mystery.length)
+        : 0;
+
+      document.getElementById('tab-dashboard').innerHTML = `
+        <h2 class="text-2xl font-bold">Обзор отдела смартфонов</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card p-5">
+            <div class="text-xs font-semibold uppercase muted">Выполнение плана</div>
+            <div class="text-3xl font-extrabold mt-2" style="color: var(--brand-color);">${pct}%</div>
+            <div class="text-xs muted mt-1">${totalFact} из ${totalPlan} шт.</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-xs font-semibold uppercase muted">Активных задач</div>
+            <div class="text-3xl font-extrabold mt-2">${state.tasks.filter(t => t.status !== 'Готово').length}</div>
+            <div class="text-xs muted mt-1">Всего задач: ${state.tasks.length}</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-xs font-semibold uppercase muted">Тайный покупатель</div>
+            <div class="text-3xl font-extrabold mt-2">${avgMystery} / 100</div>
+            <div class="text-xs muted mt-1">Средняя оценка команды</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-xs font-semibold uppercase muted">Доступ к порталу</div>
+            <div class="text-3xl font-extrabold mt-2">${state.users.length} / 10</div>
+            <div class="text-xs muted mt-1">Пользователей в списке</div>
+          </div>
+        </div>
+        <div class="card p-6">
+          <h3 class="font-bold text-lg mb-4">Выполнение по линейкам</h3>
+          <div class="space-y-4">
+            ${state.reports.map(r => {
+              const p = r.plan ? Math.min(100, Math.round((r.fact / r.plan) * 100)) : 0;
+              return `
+                <div>
+                  <div class="flex justify-between text-sm font-medium mb-1">
+                    <span>${r.model}</span>
+                    <span>${r.fact} / ${r.plan} (${p}%)</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full subtle-bg overflow-hidden">
+                    <div class="h-full rounded-full" style="width:${p}%; background: var(--brand-color);"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTasks() {
+      const isAdmin = currentUser?.role === 'admin';
+      document.getElementById('tab-tasks').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl font-bold">Задачи команды</h2>
+          ${isAdmin ? `<button onclick="addTaskPrompt()" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">+ Добавить задачу</button>` : ''}
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-theme muted text-xs uppercase">
+                <th class="p-4">Задача</th>
+                <th class="p-4">Ответственный</th>
+                <th class="p-4">Срок</th>
+                <th class="p-4">Статус</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.tasks.map(t => `
+                <tr class="border-b border-theme last:border-0">
+                  <td class="p-4 font-medium">${t.title}</td>
+                  <td class="p-4 muted">${t.assignee}</td>
+                  <td class="p-4 muted">${t.due}</td>
+                  <td class="p-4">
+                    <select onchange="updateTaskStatus(${t.id}, this.value)" class="subtle-bg border border-theme rounded-lg px-2 py-1 text-xs font-semibold">
+                      <option ${t.status === 'Ожидает' ? 'selected' : ''}>Ожидает</option>
+                      <option ${t.status === 'В работе' ? 'selected' : ''}>В работе</option>
+                      <option ${t.status === 'Готово' ? 'selected' : ''}>Готово</option>
+                    </select>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    window.updateTaskStatus = (id, status) => {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.status = status; saveState(); renderDashboard(); }
+    };
+
+    window.addTaskPrompt = () => {
+      const title = prompt('Название задачи:');
+      if (!title) return;
+      const assignee = prompt('Ответственный:', state.users[1]?.name || 'Команда');
+      state.tasks.unshift({ id: Date.now(), title, assignee: assignee || 'Команда', status: 'В работе', due: 'На неделе' });
+      saveState(); renderAll();
+    };
+
+    function renderReports() {
+      document.getElementById('tab-reports').innerHTML = `
+        <h2 class="text-2xl font-bold">Отчёты по продажам</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${state.reports.map(r => {
+            const p = r.plan ? Math.round((r.fact / r.plan) * 100) : 0;
+            return `
+              <div class="card p-5 space-y-2">
+                <div class="text-sm font-bold">${r.model}</div>
+                <div class="text-3xl font-extrabold" style="color: var(--brand-color);">${p}%</div>
+                <div class="text-xs muted">Факт: <b>${r.fact}</b> / План: <b>${r.plan}</b></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAudits() {
+      document.getElementById('tab-audits').innerHTML = `
+        <h2 class="text-2xl font-bold">Проверки торговых точек</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${state.audits.map(a => `
+            <div class="card p-5 flex items-center justify-between">
+              <div>
+                <div class="font-bold">${a.store}</div>
+                <div class="text-xs muted mt-1">Дата: ${a.date} • Статус: ${a.status}</div>
+              </div>
+              <div class="text-xl font-extrabold px-3 py-1.5 rounded-xl subtle-bg" style="color: var(--brand-color);">${a.score}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderMystery() {
+      document.getElementById('tab-mystery').innerHTML = `
+        <h2 class="text-2xl font-bold">Тайный покупатель</h2>
+        <div class="space-y-4">
+          ${state.mystery.map(m => `
+            <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="font-bold">${m.store}</div>
+                <div class="text-sm muted mt-1">${m.comment}</div>
+              </div>
+              <div class="text-2xl font-extrabold shrink-0" style="color: var(--brand-color);">${m.score}/100</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderTeam() {
+      document.getElementById('tab-team').innerHTML = `
+        <h2 class="text-2xl font-bold">Команда с доступом (${state.users.length}/10)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${state.users.map(u => `
+            <div class="card p-4 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background: var(--brand-color);">
+                ${u.name.charAt(0).toUpperCase()}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold text-sm truncate">${u.name}</div>
+                <div class="text-xs muted truncate">${u.email}</div>
+                <div class="text-[11px] muted">${u.store || 'Торговая точка'}</div>
+              </div>
+              <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-lg subtle-bg">
+                ${u.role === 'admin' ? 'Админ' : 'Участник'}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== АДМИН-ПАНЕЛЬ (ДОСТУПЫ + ДИЗАЙН И ТЕМЫ) ====================
+    function renderAdmin() {
+      const t = state.themes[state.activeThemeKey];
+      document.getElementById('tab-admin').innerHTML = `
+        <h2 class="text-2xl font-bold">Админ-панель: дизайн, темы и белый список</h2>
+
+        <!-- Настройка дизайна и цветов -->
+        <div class="card p-6 space-y-5">
+          <h3 class="font-bold text-lg">🎨 Внешний вид и темы сайта</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${Object.entries(state.themes).map(([key, th]) => `
+              <button onclick="selectTheme('${key}')" class="p-3 rounded-xl border-2 text-left transition cursor-pointer ${key === state.activeThemeKey ? '' : 'border-theme'}" style="${key === state.activeThemeKey ? 'border-color: var(--brand-color);' : ''} background: ${th.bgCard}; color: ${th.textMain};">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="w-4 h-4 rounded-full" style="background:${th.brand}"></span>
+                  <span class="w-4 h-4 rounded-full" style="background:${th.accent}"></span>
+                  <span class="w-4 h-4 rounded-full border" style="background:${th.bgPage}"></span>
+                </div>
+                <div class="text-xs font-bold">${th.name}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-theme">
+            <div>
+              <label class="block text-xs font-semibold muted mb-1">Основной цвет (Brand)</label>
+              <input type="color" value="${t.brand}" onchange="updateCustomColor('brand', this.value)" class="w-full h-10 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold muted mb-1">Фон страницы</label>
+              <input type="color" value="${t.bgPage}" onchange="updateCustomColor('bgPage', this.value)" class="w-full h-10 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold muted mb-1">Цвет карточек</label>
+              <input type="color" value="${t.bgCard}" onchange="updateCustomColor('bgCard', this.value)" class="w-full h-10 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Добавление новой темы -->
+          <div class="pt-4 border-t border-theme space-y-3">
+            <div class="text-sm font-bold">➕ Добавить свою тему в список</div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="new-theme-name" placeholder="Название (напр. Galaxy Blue)" class="input-field sm:col-span-2" />
+              <input id="new-theme-brand" type="color" value="#6366f1" title="Основной цвет" class="w-full h-10 rounded-lg cursor-pointer" />
+              <button onclick="addNewTheme()" class="btn-brand rounded-xl text-sm font-semibold cursor-pointer py-2">Добавить тему</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Основные настройки -->
+        <div class="card p-6 space-y-4">
+          <h3 class="font-bold text-lg">📝 Основные настройки</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold muted mb-1">Название портала</label>
+              <input id="cfg-title" value="${state.portalTitle}" class="input-field" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold muted mb-1">PIN-код администратора</label>
+              <input id="cfg-pin" value="${state.adminPin}" class="input-field" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold muted mb-1">Текст верхнего баннера</label>
+            <input id="cfg-banner" value="${state.banner}" class="input-field" />
+          </div>
+          <button onclick="saveGeneralSettings()" class="btn-brand px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Сохранить настройки</button>
+        </div>
+
+        <!-- Управление белым списком (10 почт) -->
+        <div class="card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-lg">🔒 Белый список доступа (${state.users.length} / 10 почт)</h3>
+            <span class="text-xs muted">Никто, кроме указанных здесь email, не войдёт на сайт</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="new-user-email" placeholder="email@samsung-team.ru" class="input-field" />
+            <input id="new-user-name" placeholder="Имя и фамилия" class="input-field" />
+            <input id="new-user-store" placeholder="Точка (ТЦ)" class="input-field" />
+            <button onclick="addWhitelistUser()" class="btn-brand rounded-xl text-sm font-semibold cursor-pointer py-2">Добавить</button>
+          </div>
+          <div class="divide-y divide-slate-200/50">
+            ${state.users.map((u, idx) => `
+              <div class="py-3 flex items-center justify-between gap-3 text-sm">
+                <div>
+                  <span class="font-semibold">${u.name}</span>
+                  <span class="muted ml-2">${u.email}</span>
+                </div>
+                ${u.role === 'admin'
+                  ? `<span class="text-xs font-bold muted">Админ</span>`
+                  : `<button onclick="removeWhitelistUser(${idx})" class="text-xs font-semibold text-red-500 hover:underline cursor-pointer">Удалить</button>`
+                }
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectTheme = (key) => {
+      state.activeThemeKey = key;
+      saveState();
+      applyTheme(key);
+      renderAdmin();
+    };
+
+    window.updateCustomColor = (prop, value) => {
+      state.themes[state.activeThemeKey][prop] = value;
+      saveState();
+      applyTheme(state.activeThemeKey);
+    };
+
+    window.addNewTheme = () => {
+      const name = document.getElementById('new-theme-name').value.trim();
+      const brand = document.getElementById('new-theme-brand').value;
+      if (!name) return alert('Введите название темы');
+      const key = 'custom_' + Date.now();
+      state.themes[key] = {
+        ...state.themes[state.activeThemeKey],
+        name,
+        brand,
+        brandHover: brand
+      };
+      state.activeThemeKey = key;
+      saveState();
+      applyTheme(key);
+      renderAdmin();
+    };
+
+    window.saveGeneralSettings = () => {
+      state.portalTitle = document.getElementById('cfg-title').value.trim() || state.portalTitle;
+      state.banner = document.getElementById('cfg-banner').value.trim() || state.banner;
+      state.adminPin = document.getElementById('cfg-pin').value.trim() || state.adminPin;
+      saveState();
+      renderAll();
+      alert('Настройки сохранены!');
+    };
+
+    window.addWhitelistUser = () => {
+      if (state.users.length >= 10) return alert('Достигнут лимит: максимум 10 человек.');
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+      const name = document.getElementById('new-user-name').value.trim();
+      const store = document.getElementById('new-user-store').value.trim() || 'Торговая точка';
+      if (!email || !email.includes('@')) return alert('Введите корректный email');
+      if (state.users.some(u => u.email.toLowerCase() === email)) return alert('Эта почта уже в списке');
+      state.users.push({ email, name: name || email.split('@')[0], role: 'member', store });
+      saveState();
+      renderAll();
+    };
+
+    window.removeWhitelistUser = (idx) => {
+      state.users.splice(idx, 1);
+      saveState();
+      renderAll();
+    };
+
+    // Автовход если сессия уже открыта
+    const savedEmail = sessionStorage.getItem('mx_user_email');
+    if (savedEmail) {
+      const found = state.users.find(u => u.email.toLowerCase() === savedEmail.toLowerCase());
+      if (found) { currentUser = found; enterApp(); }
+    } else {
+      applyTheme(state.activeThemeKey);
+    }
+  </script>
+</body>
+</html>
