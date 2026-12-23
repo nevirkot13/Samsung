@@ -393,39 +393,22 @@
       if (currentUser && currentUser.role === 'admin') renderAdmin();
     }
     function renderSchedule() {
-   const isAdmin = currentUser?.role === 'admin';
-   const customImg = localStorage.getItem('mx_schedule_img');
-   const imgSrc = customImg || 'Grafik.png';
+  const isAdmin = currentUser?.role === 'admin';
+  const customImg = localStorage.getItem('mx_schedule_img');
+  const imgSrc = customImg || 'Grafik.png';
 
-   document.getElementById('tab-schedule').innerHTML = 
-``[span_2](start_span)[span_2](end_span)
-     <div class="flex flex-wrap items-center justify-between gap-3">
-       <h2 class="text-2xl font-bold">График работы</h2>
-       ${isAdmin ? 
-         <label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">
-           📤 Предпросмотр с компьютера
-           <input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" />
-         </label>
-        : ''}
-     </div>
-     <div class="card p-4 sm:p-6">
-       <img id="schedule-img" src="${imgSrc}" alt="График работы"
-            class="w-full h-auto rounded-xl border border-theme object-contain"
-            onerror="this.style.display='none'; document.getElementById('schedule-empty').classList.remove('hidden');" />
-       <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">
-         Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.
-       </div>
-       ${isAdmin ? 
-         <p class="text-xs muted mt-3">
-           💡 Кнопка выше показывает фото только в вашем браузере (для проверки). Чтобы обновлённый график увидели все 10 сотрудников, загрузите новый файл <b>Grafik.png</b> в репозиторий GitHub.
-         </p>
-        : ''}
-     </div>
-   ;
-``[span_3](start_span)[span_3](end_span)
- }
-
- window.previewSchedulePhoto = (input) => {
+  document.getElementById('tab-schedule').innerHTML = 
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-2xl font-bold">График работы</h2>
+      ${isAdmin ? '<label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">📤 Предпросмотр с компьютера<input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" /></label>' : ''}
+    </div>
+    <div class="card p-4 sm:p-6">
+      <img id="schedule-img" src="${imgSrc}" alt="График работы" class="w-full h-auto rounded-xl border border-theme object-contain" onerror="this.style.display='none';document.getElementById('schedule-empty').classList.remove('hidden');" />
+      <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.</div>
+      ${isAdmin ? '<p class="text-xs muted mt-3">💡 Кнопка выше показывает фото только в вашем браузере. Для всей команды обновите файл <b>Grafik.png</b> в репозитории.</p>' : ''}
+    </div>
+  ;
+}
    const file = input.files?.[0];
    if (!file) return;
    const reader = new FileReader();
