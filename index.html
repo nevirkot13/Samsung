@@ -703,10 +703,21 @@
 
         ${isAdmin ? `
           <form onsubmit="addTextReport(event)" class="card p-5 space-y-3">
-            <div class="font-bold text-sm">Добавить текстовый отчёт (с галочками по команде)</div>
+            <div class="font-bold text-sm">Добавить текстовый отчёт (с фото и галочками по команде)</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input id="report-title-input" required placeholder="Заголовок отчёта" class="input-field" />
               <input id="report-text-input" required placeholder="Текст отчёта..." class="input-field sm:col-span-2" />
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <label class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer w-fit">
+                📷 Прикрепить фото
+                <input id="report-photo-input" type="file" accept="image/*" class="hidden" onchange="previewReportPhoto(this)" />
+              </label>
+              <span id="report-photo-name" class="text-xs muted">Фото не выбрано (опционально)</span>
+              <button type="button" id="report-photo-clear" onclick="clearReportPhoto()" class="hidden text-xs text-red-500 hover:underline cursor-pointer w-fit">Убрать фото</button>
+            </div>
+            <div id="report-photo-preview-wrap" class="hidden">
+              <img id="report-photo-preview" src="" alt="Предпросмотр фото" class="max-h-56 rounded-xl border border-theme object-contain" />
             </div>
             <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">+ Опубликовать отчёт</button>
           </form>
@@ -716,6 +727,7 @@
           ${(state.textReports || []).map(rep => {
             const map = rep.completedBy || {};
             const doneCount = state.users.slice(0, 10).filter(u => map[getMemberKey(u)]).length;
+            const safePhoto = (rep.photo && typeof rep.photo === 'string' && rep.photo.startsWith('data:image/')) ? rep.photo : '';
             return `
               <div class="card p-5 space-y-2">
                 <div class="flex items-start justify-between gap-3">
@@ -726,6 +738,13 @@
                   ${isAdmin ? `<button onclick="deleteTextReport(${rep.id})" class="text-xs text-red-500 hover:underline cursor-pointer">Удалить</button>` : ''}
                 </div>
                 <p class="text-sm">${escapeHtml(rep.text)}</p>
+                ${safePhoto ? `
+                  <div class="pt-1">
+                    <a href="${safePhoto}" target="_blank" rel="noopener noreferrer">
+                      <img src="${safePhoto}" alt="${escapeHtml(rep.title)}" class="max-h-80 rounded-xl border border-theme object-contain" />
+                    </a>
+                  </div>
+                ` : ''}
                 ${renderTeamCheckboxes(map, (memberKey, valExpr) => `toggleReportMember(${rep.id}, '${memberKey}', ${valExpr})`)}
               </div>
             `;
@@ -733,6 +752,65 @@
         </div>
       `;
     }
+
+    let pendingReportPhoto = '';
+
+    function compressImageToDataUrl(file, maxWidth = 1000, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.previewReportPhoto = async (input) => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        pendingReportPhoto = await compressImageToDataUrl(file);
+        const nameEl = document.getElementById('report-photo-name');
+        const clearBtn = document.getElementById('report-photo-clear');
+        const wrapEl = document.getElementById('report-photo-preview-wrap');
+        const imgEl = document.getElementById('report-photo-preview');
+        if (nameEl) nameEl.textContent = file.name;
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (imgEl && wrapEl) {
+          imgEl.src = pendingReportPhoto;
+          wrapEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error('Ошибка сжатия фото:', err);
+        alert('Не удалось обработать фотографию.');
+      }
+    };
+
+    window.clearReportPhoto = () => {
+      pendingReportPhoto = '';
+      const fileInput = document.getElementById('report-photo-input');
+      const nameEl = document.getElementById('report-photo-name');
+      const clearBtn = document.getElementById('report-photo-clear');
+      const wrapEl = document.getElementById('report-photo-preview-wrap');
+      const imgEl = document.getElementById('report-photo-preview');
+      if (fileInput) fileInput.value = '';
+      if (nameEl) nameEl.textContent = 'Фото не выбрано (опционально)';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (imgEl) imgEl.src = '';
+      if (wrapEl) wrapEl.classList.add('hidden');
+    };
 
     window.addTextReport = async (e) => {
       e.preventDefault();
@@ -743,9 +821,11 @@
         id: Date.now(),
         title,
         text,
+        photo: pendingReportPhoto || '',
         createdAt: new Date().toLocaleDateString('ru-RU'),
         completedBy: {}
       });
+      pendingReportPhoto = '';
       await persistState();
       renderReports();
     };
