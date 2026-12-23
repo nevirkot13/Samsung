@@ -561,40 +561,83 @@ window.previewSchedulePhoto = (input) => {
       `;
     }
 
-    function renderMystery() {
-const isAdmin = currentUser?.role === 'admin';
-const teamOptions = state.users
-.map(u => <option value="${u.name}">${u.name}&lt;/option>)
-.join('');
-
-document.getElementById('tab-mystery').innerHTML = &lt;div class="flex flex-wrap items-center justify-between gap-3"&gt; &lt;h2 class="text-2xl font-bold"&gt;Тайный покупатель&lt;/h2&gt; ${isAdmin ? &lt;button onclick="toggleMysteryForm()" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"&gt; + Добавить проверку &lt;/button&gt; : ''}
-</div>
-
-${isAdmin ?
-<form id="mystery-form" onsubmit="addMysteryEntry(event)" class="hidden card p-5 space-y-4">
-<div class="font-bold text-sm">Новая оценка тайного покупателя</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-<div>
-<label class="block text-xs font-semibold muted mb-1">Сотрудник</label>
-<input id="m-employee" list="m-team-list" required placeholder="Имя Фамилия" class="input-field" />
-<datalist id="m-team-list">${teamOptions}&lt;/datalist&gt; &lt;/div&gt; &lt;div&gt; &lt;label class="block text-xs font-semibold muted mb-1"&gt;ТЦ / точка&lt;/label&gt; &lt;input id="m-store" required placeholder="Например, ТЦ Авиапарк" class="input-field" /&gt; &lt;/div&gt; &lt;div&gt; &lt;label class="block text-xs font-semibold muted mb-1"&gt;Балл (0–100)&lt;/label&gt; &lt;input id="m-score" type="number" min="0" max="100" required value="90" class="input-field" /&gt; &lt;/div&gt; &lt;div&gt; &lt;label class="block text-xs font-semibold muted mb-1"&gt;Проходной балл&lt;/label&gt; &lt;input id="m-pass" type="number" min="0" max="100" required value="85" class="input-field" /&gt; &lt;/div&gt; &lt;/div&gt; &lt;div&gt; &lt;label class="block text-xs font-semibold muted mb-1"&gt;Комментарий&lt;/label&gt; &lt;input id="m-comment" placeholder="Что понравилось или какие есть замечания" class="input-field" /&gt; &lt;/div&gt; &lt;div class="flex gap-2"&gt; &lt;button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"&gt;Сохранить&lt;/button&gt; &lt;button type="button" onclick="toggleMysteryForm()" class="px-4 py-2 rounded-xl text-sm border border-theme cursor-pointer"&gt;Отмена&lt;/button&gt; &lt;/div&gt; &lt;/form&gt; : ''}
-
-<div class="space-y-4">
-${state.mystery.map(m =&gt; { const score = Number(m.score) || 0; const passScore = Number(m.passScore ?? 85); const passed = score &gt;= passScore; return
-<div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="space-y-1">
-<div class="flex flex-wrap items-center gap-2">
-<span class="font-bold">{m.employee ? <span class="text-xs px-2.5 py-0.5 rounded-full subtle-bg font-medium"&gt;👤 ${m.employee}</span>: ''} &lt;span class="text-xs px-2.5 py-0.5 rounded-full font-semibold${passed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-red-500/15 text-red-500'}">
-{passScore}</b></div>
-<div class="text-sm muted">{score}/100</div>
-latex
-{isAdmin ? <button onclick="deleteMysteryEntry(
-
-{m.id})" class="text-xs text-red-500 hover:underline mt-1 cursor-pointer">Удалить</button>: ''} &lt;/div&gt; &lt;/div&gt;;
-}).join('')}
-</div>
-;
-}
+     function renderMystery() {
+      const isAdmin = currentUser?.role === 'admin';
+      const teamOptions = (state.users || [])
+        .map(u => `<option value="${u.name}">${u.name}</option>`)
+        .join('');
+ 
+      document.getElementById('tab-mystery').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl font-bold">Тайный покупатель</h2>
+          ${isAdmin ? `
+            <button onclick="toggleMysteryForm()" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">
+              + Добавить проверку
+            </button>
+          ` : ''}
+        </div>
+ 
+        ${isAdmin ? `
+          <form id="mystery-form" onsubmit="addMysteryEntry(event)" class="hidden card p-5 space-y-4">
+            <div class="font-bold text-sm">Новая оценка тайного покупателя</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold muted mb-1">Сотрудник</label>
+                <input id="m-employee" list="m-team-list" required placeholder="Имя Фамилия" class="input-field" />
+                <datalist id="m-team-list">${teamOptions}</datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold muted mb-1">ТЦ / точка</label>
+                <input id="m-store" required placeholder="Например, ТЦ Авиапарк" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold muted mb-1">Балл (0–100)</label>
+                <input id="m-score" type="number" min="0" max="100" required value="90" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold muted mb-1">Проходной балл</label>
+                <input id="m-pass" type="number" min="0" max="100" required value="85" class="input-field" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold muted mb-1">Комментарий</label>
+              <input id="m-comment" placeholder="Что понравилось или какие есть замечания" class="input-field" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">Сохранить</button>
+              <button type="button" onclick="toggleMysteryForm()" class="px-4 py-2 rounded-xl text-sm border border-theme cursor-pointer">Отмена</button>
+            </div>
+          </form>
+        ` : ''}
+ 
+        <div class="space-y-4">
+          ${(state.mystery || []).map(m => {
+            const score = Number(m.score) || 0;
+            const passScore = Number(m.passScore ?? 85);
+            const passed = score >= passScore;
+            return `
+              <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold">${m.store}</span>
+                    ${m.employee ? `<span class="text-xs px-2.5 py-0.5 rounded-full subtle-bg font-medium">👤 ${m.employee}</span>` : ''}
+                    <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${passed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-red-500/15 text-red-500'}">
+                      ${passed ? 'Пройдено' : 'Ниже проходного'}
+                    </span>
+                  </div>
+                  <div class="text-xs muted">Проходной балл: <b>${passScore}</b></div>
+                  <div class="text-sm muted">${m.comment || ''}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-2xl font-extrabold" style="color: var(--brand-color);">${score}/100</div>
+                  ${isAdmin ? `<button onclick="deleteMysteryEntry(${m.id})" class="text-xs text-red-500 hover:underline mt-1 cursor-pointer">Удалить</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
 window.toggleMysteryForm = () => {
 document.getElementById('mystery-form')?.classList.toggle('hidden');
