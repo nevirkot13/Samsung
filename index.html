@@ -398,6 +398,7 @@
    const imgSrc = customImg || 'Grafik.png';
 
    document.getElementById('tab-schedule').innerHTML = 
+``[span_2](start_span)[span_2](end_span)
      <div class="flex flex-wrap items-center justify-between gap-3">
        <h2 class="text-2xl font-bold">График работы</h2>
        ${isAdmin ? 
@@ -412,7 +413,7 @@
             class="w-full h-auto rounded-xl border border-theme object-contain"
             onerror="this.style.display='none'; document.getElementById('schedule-empty').classList.remove('hidden');" />
        <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">
-         Фото графика ещё не загружено. Загрузите файл <b>grafik.jpg</b> в репозиторий GitHub рядом с <code>index.html</code>.
+         Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.
        </div>
        ${isAdmin ? 
          <p class="text-xs muted mt-3">
@@ -421,6 +422,7 @@
         : ''}
      </div>
    ;
+``[span_3](start_span)[span_3](end_span)
  }
 
  window.previewSchedulePhoto = (input) => {
