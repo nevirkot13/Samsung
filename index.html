@@ -409,15 +409,17 @@
     </div>
   ;
 }
-   const file = input.files?.[0];
-   if (!file) return;
-   const reader = new FileReader();
-   reader.onload = (e) => {
-     localStorage.setItem('mx_schedule_img', e.target.result);
-     renderSchedule();
-   };
-   reader.readAsDataURL(file);
- };
+
+window.previewSchedulePhoto = (input) => {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    localStorage.setItem('mx_schedule_img', e.target.result);
+    renderSchedule();
+  };
+  reader.readAsDataURL(file);
+};
 
     function renderDashboard() {
       const totalFact = state.reports.reduce((s, r) => s + Number(r.fact), 0);
