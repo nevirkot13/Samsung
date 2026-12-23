@@ -150,6 +150,7 @@
         <button data-tab="audits" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">🏪 Проверки точек</button>
         <button data-tab="mystery" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">🕵️ Тайный покупатель</button>
         <button data-tab="team" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">👥 Команда (10)</button>
+        <button data-tab="schedule" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">📅 График</button>
         <button data-tab="admin" id="admin-tab-btn" class="nav-btn hidden items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">⚙️ Админ-панель и дизайн</button>
       </nav>
 
@@ -183,6 +184,7 @@
       <section id="tab-audits" class="tab-panel hidden space-y-6"></section>
       <section id="tab-mystery" class="tab-panel hidden space-y-6"></section>
       <section id="tab-team" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-schedule" class="tab-panel hidden space-y-6"></section>
       <section id="tab-admin" class="tab-panel hidden space-y-6"></section>
     </main>
   </div>
@@ -192,25 +194,25 @@
 
     const PRESET_THEMES = {
       samsung_classic: {
-        name: 'Samsung Classic (Светлая)',
+        name: 'Samsung Classic',
         bgPage: '#f4f6fa', bgCard: '#ffffff', bgSubtle: '#f1f5f9',
         textMain: '#0f172a', textMuted: '#64748b', border: '#e2e8f0',
         brand: '#1428a0', brandHover: '#0f1f7a', accent: '#0284c7'
       },
       midnight_oled: {
-        name: 'Midnight OLED (Тёмная)',
+        name: 'Midnight OLED',
         bgPage: '#090d16', bgCard: '#111827', bgSubtle: '#1e293b',
         textMain: '#f8fafc', textMuted: '#94a3b8', border: '#334155',
         brand: '#3b82f6', brandHover: '#2563eb', accent: '#38bdf8'
       },
       graphite_pro: {
-        name: 'Graphite Pro (Графит)',
+        name: 'Graphite Pro',
         bgPage: '#18181b', bgCard: '#27272a', bgSubtle: '#3f3f46',
         textMain: '#fafafa', textMuted: '#a1a1aa', border: '#52525b',
         brand: '#10b981', brandHover: '#059669', accent: '#06b6d4'
       },
       rose_titanium: {
-        name: 'Titanium Sand (Тёплая)',
+        name: 'Titanium Sand',
         bgPage: '#faf7f5', bgCard: '#ffffff', bgSubtle: '#f5efe9',
         textMain: '#292524', textMuted: '#78716c', border: '#e7e0d9',
         brand: '#9a3412', brandHover: '#7c2d12', accent: '#d97706'
@@ -218,9 +220,9 @@
     };
 
     const DEFAULT_STATE = {
-      portalTitle: 'Samsung MX Hub',
-      banner: 'Фокус недели: старт продаж Galaxy S26 — проверить демо-зоны и выкладку до пятницы!',
-      adminPin: '1428',
+      portalTitle: 'Samsung',
+      banner: 'Фокус недели: Новогодние продажи',
+      adminPin: '1995',
       activeThemeKey: 'samsung_classic',
       themes: JSON.parse(JSON.stringify(PRESET_THEMES)),
       // Белый список на 10 человек (почта + имя + роль)
@@ -387,8 +389,50 @@
       renderAudits();
       renderMystery();
       renderTeam();
+      renderSchedule();
       if (currentUser && currentUser.role === 'admin') renderAdmin();
     }
+    function renderSchedule() {
+   const isAdmin = currentUser?.role === 'admin';
+   const customImg = localStorage.getItem('mx_schedule_img');
+   const imgSrc = customImg || 'Grafik.png';
+
+   document.getElementById('tab-schedule').innerHTML = 
+     <div class="flex flex-wrap items-center justify-between gap-3">
+       <h2 class="text-2xl font-bold">График работы</h2>
+       ${isAdmin ? 
+         <label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">
+           📤 Предпросмотр с компьютера
+           <input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" />
+         </label>
+        : ''}
+     </div>
+     <div class="card p-4 sm:p-6">
+       <img id="schedule-img" src="${imgSrc}" alt="График работы"
+            class="w-full h-auto rounded-xl border border-theme object-contain"
+            onerror="this.style.display='none'; document.getElementById('schedule-empty').classList.remove('hidden');" />
+       <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">
+         Фото графика ещё не загружено. Загрузите файл <b>grafik.jpg</b> в репозиторий GitHub рядом с <code>index.html</code>.
+       </div>
+       ${isAdmin ? 
+         <p class="text-xs muted mt-3">
+           💡 Кнопка выше показывает фото только в вашем браузере (для проверки). Чтобы обновлённый график увидели все 10 сотрудников, загрузите новый файл <b>Grafik.png</b> в репозиторий GitHub.
+         </p>
+        : ''}
+     </div>
+   ;
+ }
+
+ window.previewSchedulePhoto = (input) => {
+   const file = input.files?.[0];
+   if (!file) return;
+   const reader = new FileReader();
+   reader.onload = (e) => {
+     localStorage.setItem('mx_schedule_img', e.target.result);
+     renderSchedule();
+   };
+   reader.readAsDataURL(file);
+ };
 
     function renderDashboard() {
       const totalFact = state.reports.reduce((s, r) => s + Number(r.fact), 0);
