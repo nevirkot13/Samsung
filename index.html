@@ -114,7 +114,7 @@
         </div>
         <div id="admin-pass-wrap" class="hidden">
           <label class="block text-xs font-semibold uppercase tracking-wider muted mb-1.5">Пароль администратора (PIN)</label>
-          <input type="password" id="login-pin" placeholder="Введите PIN (по умолчанию 1428)" class="input-field" />
+          <input type="password" id="login-pin" placeholder="Введите PIN" class="input-field" />
         </div>
         <div id="auth-error" class="hidden text-xs font-medium text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg p-3"></div>
         <button type="submit" class="btn-brand w-full py-3 rounded-xl font-semibold text-sm cursor-pointer">
@@ -123,7 +123,7 @@
       </form>
 
       <div class="mt-6 pt-5 border-t border-theme text-xs muted space-y-1">
-        <p>💡 <b>Демо-доступ администратора:</b> <code class="subtle-bg px-1.5 py-0.5 rounded">admin@samsung-team.ru</code> (PIN: <code class="subtle-bg px-1.5 py-0.5 rounded">1428</code>)</p>
+        <p>💡 <b>Демо-доступ администратора:</b> <code class="subtle-bg px-1.5 py-0.5 rounded">admin@samsung-team.ru</code></p>
         <p>💡 <b>Демо-сотрудник:</b> <code class="subtle-bg px-1.5 py-0.5 rounded">alexey.petrov@samsung-team.ru</code></p>
       </div>
     </div>
@@ -131,7 +131,6 @@
 
   <!-- ==================== ОСНОВНОЙ ПОРТАЛ ==================== -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
-    <!-- Боковая панель -->
     <aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-theme p-4 flex flex-col gap-4" style="background-color: var(--bg-card);">
       <div class="flex items-center justify-between lg:justify-start gap-3 px-1">
         <div class="flex items-center gap-3">
@@ -166,9 +165,7 @@
       </div>
     </aside>
 
-    <!-- Контент -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
-      <!-- Баннер объявлений -->
       <div id="banner-box" class="mb-6 rounded-2xl p-4 text-white flex items-center justify-between gap-4 shadow-sm" style="background: linear-gradient(135deg, var(--brand-color), var(--accent-color));">
         <div class="flex items-center gap-3">
           <span class="text-xl">📢</span>
@@ -177,7 +174,6 @@
         <span class="text-[11px] uppercase tracking-wider font-bold bg-white/20 px-2.5 py-1 rounded-full shrink-0" id="active-theme-badge">Тема</span>
       </div>
 
-      <!-- Вкладки -->
       <section id="tab-dashboard" class="tab-panel space-y-6"></section>
       <section id="tab-tasks" class="tab-panel hidden space-y-6"></section>
       <section id="tab-reports" class="tab-panel hidden space-y-6"></section>
@@ -225,7 +221,6 @@
       adminPin: '1995',
       activeThemeKey: 'samsung_classic',
       themes: JSON.parse(JSON.stringify(PRESET_THEMES)),
-      // Белый список на 10 человек (почта + имя + роль)
       users: [
         { email: 'admin@samsung-team.ru', name: 'Вы (Руководитель MX)', role: 'admin', store: 'Офис / Куратор' },
         { email: 'rs.msc.nevirko.d@open-com.team', name: 'Невирко Денис', role: 'SV', store: 'Северо-Запад' },
@@ -238,33 +233,63 @@
         { email: 'olga.fedorova@samsung-team.ru', name: 'Ольга Фёдорова', role: 'member', store: 'ТЦ Ривьера' },
         { email: 'maxim.lebedev@samsung-team.ru', name: 'Максим Лебедев', role: 'member', store: 'ТЦ Мега Химки' }
       ],
+      overviewNotes: [
+        { id: 1, text: 'Приоритет на этой неделе: презентация Galaxy AI и оформление витрин.', author: 'Администратор' }
+      ],
       tasks: [
-        { id: 1, title: 'Обновить ценники на линейку Galaxy S', assignee: 'Алексей Петров', status: 'В работе', due: 'Сегодня' },
-        { id: 2, title: 'Проверить заряд демо-образцов Galaxy Z Flip', assignee: 'Мария Иванова', status: 'Готово', due: 'Вчера' },
-        { id: 3, title: 'Отправить фотоотчёт по POS-материалам', assignee: 'Дмитрий Соколов', status: 'Ожидает', due: 'Завтра' }
+        { id: 1, title: 'Обновить ценники на линейку Galaxy S', assignee: 'Алексей Петров', status: 'В работе', due: 'Сегодня', completedBy: {} },
+        { id: 2, title: 'Проверить заряд демо-образцов Galaxy Z Flip', assignee: 'Мария Иванова', status: 'Готово', due: 'Вчера', completedBy: {} },
+        { id: 3, title: 'Отправить фотоотчёт по POS-материалам', assignee: 'Дмитрий Соколов', status: 'Ожидает', due: 'Завтра', completedBy: {} }
       ],
       reports: [
         { id: 1, model: 'Galaxy S Series', plan: 120, fact: 108 },
         { id: 2, model: 'Galaxy Z Series', plan: 45, fact: 41 },
         { id: 3, model: 'Galaxy A Series', plan: 260, fact: 249 }
       ],
+      textReports: [
+        { id: 1, title: 'Итоги дня по флагманам', text: 'Сдали отчёт по остаткам, витрины чистые.', createdAt: '23.12.2026', completedBy: {} }
+      ],
       audits: [
-        { id: 1, store: 'ТЦ Авиапарк', score: '96%', status: 'Пройдена', date: '22.12.2026' },
-        { id: 2, store: 'ТЦ Метрополис', score: '89%', status: 'Замечания', date: '21.12.2026' },
-        { id: 3, store: 'ТЦ Европейский', score: '98%', status: 'Пройдена', date: '20.12.2026' }
+        { id: 1, store: 'ТЦ Авиапарк', score: '96%', status: 'Пройдена', date: '22.12.2026', note: '' },
+        { id: 2, store: 'ТЦ Метрополис', score: '89%', status: 'Замечания', date: '21.12.2026', note: '' },
+        { id: 3, store: 'ТЦ Европейский', score: '98%', status: 'Пройдена', date: '20.12.2026', note: '' }
       ],
       mystery: [
         { id: 1, store: 'ТЦ Атриум', score: 94, comment: 'Отличная презентация Galaxy AI и Trade-in.' },
         { id: 2, store: 'ТЦ Вегас', score: 82, comment: 'Не предложили аксессуары при покупке.' },
         { id: 3, store: 'ТЦ Колумбус', score: 97, comment: 'Безупречное приветствие и знание моделей.' }
+      ],
+      teamNotes: [
+        { id: 1, text: 'Напоминание: актуальные контакты и точки закреплены в списке ниже.' }
+      ],
+      scheduleNotes: [
+        { id: 1, text: 'Смены на этой неделе по согласованию с руководителем.' }
       ]
     };
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getMemberKey(user) {
+      return (user.email || user.name || '').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          themes: { ...structuredClone(PRESET_THEMES), ...(parsed.themes || {}) }
+        };
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -272,6 +297,17 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function persistState() {
+      saveState();
+      if (typeof window.saveCloudState === 'function') {
+        try {
+          await window.saveCloudState();
+        } catch (err) {
+          console.error('Ошибка синхронизации с Firestore:', err);
+        }
+      }
     }
 
     let state = loadState();
@@ -361,7 +397,7 @@
 
       applyTheme(state.activeThemeKey);
       renderAll();
-      switchTab('dashboard');
+      switchTab(currentTab);
     }
 
     // ==================== НАВИГАЦИЯ ====================
@@ -379,10 +415,40 @@
       });
     }
 
+    // ==================== ВСПОМОГАТЕЛЬНЫЕ ГАЛОЧКИ КОМАНДЫ ====================
+    function renderTeamCheckboxes(completedMap = {}, onToggleExpr) {
+      const members = (state.users || []).slice(0, 10);
+      if (!members.length) return '<div class="text-xs muted">Список команды пуст</div>';
+
+      return `
+        <div class="flex flex-wrap gap-2 mt-3">
+          ${members.map(u => {
+            const key = getMemberKey(u);
+            const checked = Boolean(completedMap[key]);
+            const canToggle = currentUser && (currentUser.role === 'admin' || getMemberKey(currentUser) === key);
+            return `
+              <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-theme ${checked ? 'bg-emerald-500/15 border-emerald-500/40 font-semibold' : 'subtle-bg'} ${canToggle ? 'cursor-pointer' : 'opacity-75'}">
+                <input
+                  type="checkbox"
+                  ${checked ? 'checked' : ''}
+                  ${canToggle ? '' : 'disabled'}
+                  onchange="${onToggleExpr(key, 'this.checked')}"
+                  class="rounded accent-emerald-600"
+                />
+                <span>${escapeHtml(u.name)}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     // ==================== РЕНДЕР РАЗДЕЛОВ ====================
     function renderAll() {
       document.getElementById('brand-title').textContent = state.portalTitle;
       document.getElementById('banner-text').textContent = state.banner;
+      document.querySelector('[data-tab="team"]').textContent = `👥 Команда (${state.users.length})`;
+      applyTheme(state.activeThemeKey);
       renderDashboard();
       renderTasks();
       renderReports();
@@ -392,36 +458,9 @@
       renderSchedule();
       if (currentUser && currentUser.role === 'admin') renderAdmin();
     }
-    function renderSchedule() {
-  const isAdmin = currentUser?.role === 'admin';
-  const customImg = localStorage.getItem('mx_schedule_img');
-  const imgSrc = customImg || 'Grafik.png';
-
-  document.getElementById('tab-schedule').innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-2xl font-bold">График работы</h2>
-      ${isAdmin ? '<label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">📤 Предпросмотр с компьютера<input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" /></label>' : ''}
-    </div>
-    <div class="card p-4 sm:p-6">
-      <img id="schedule-img" src="${imgSrc}" alt="График работы" class="w-full h-auto rounded-xl border border-theme object-contain" onerror="this.style.display='none';document.getElementById('schedule-empty').classList.remove('hidden');" />
-      <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.</div>
-      ${isAdmin ? '<p class="text-xs muted mt-3">💡 Кнопка выше показывает фото только в вашем браузере. Для всей команды обновите файл <b>Grafik.png</b> в репозитории.</p>' : ''}
-    </div>
-  `;
-}
-
-window.previewSchedulePhoto = (input) => {
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    localStorage.setItem('mx_schedule_img', e.target.result);
-    renderSchedule();
-  };
-  reader.readAsDataURL(file);
-};
 
     function renderDashboard() {
+      const isAdmin = currentUser?.role === 'admin';
       const totalFact = state.reports.reduce((s, r) => s + Number(r.fact), 0);
       const totalPlan = state.reports.reduce((s, r) => s + Number(r.plan), 0);
       const pct = totalPlan ? Math.round((totalFact / totalPlan) * 100) : 0;
@@ -453,6 +492,27 @@ window.previewSchedulePhoto = (input) => {
             <div class="text-xs muted mt-1">Пользователей в списке</div>
           </div>
         </div>
+
+        <div class="card p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg">Текстовые заметки обзора</h3>
+          </div>
+          ${isAdmin ? `
+            <form onsubmit="addOverviewNote(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="overview-note-input" required placeholder="Напишите текст объявления или заметки для команды..." class="input-field" />
+              <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold shrink-0 cursor-pointer">+ Добавить</button>
+            </form>
+          ` : ''}
+          <div class="space-y-2">
+            ${(state.overviewNotes || []).map(n => `
+              <div class="subtle-bg rounded-xl p-3 flex items-center justify-between gap-3 text-sm">
+                <span>${escapeHtml(n.text)}</span>
+                ${isAdmin ? `<button onclick="deleteOverviewNote(${n.id})" class="text-xs text-red-500 hover:underline shrink-0 cursor-pointer">Удалить</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
         <div class="card p-6">
           <h3 class="font-bold text-lg mb-4">Выполнение по линейкам</h3>
           <div class="space-y-4">
@@ -461,7 +521,7 @@ window.previewSchedulePhoto = (input) => {
               return `
                 <div>
                   <div class="flex justify-between text-sm font-medium mb-1">
-                    <span>${r.model}</span>
+                    <span>${escapeHtml(r.model)}</span>
                     <span>${r.fact} / ${r.plan} (${p}%)</span>
                   </div>
                   <div class="w-full h-3 rounded-full subtle-bg overflow-hidden">
@@ -475,68 +535,64 @@ window.previewSchedulePhoto = (input) => {
       `;
     }
 
+    window.addOverviewNote = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('overview-note-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.overviewNotes.unshift({ id: Date.now(), text, author: currentUser?.name || 'Админ' });
+      input.value = '';
+      await persistState();
+      renderDashboard();
+    };
+
+    window.deleteOverviewNote = async (id) => {
+      state.overviewNotes = state.overviewNotes.filter(n => n.id !== id);
+      await persistState();
+      renderDashboard();
+    };
+
     function renderTasks() {
       const isAdmin = currentUser?.role === 'admin';
+      const totalMembers = Math.min(state.users.length, 10);
+
       document.getElementById('tab-tasks').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl font-bold">Задачи команды</h2>
-          ${isAdmin ? `<button onclick="addTaskPrompt()" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">+ Добавить задачу</button>` : ''}
         </div>
-        <div class="card overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="border-b border-theme muted text-xs uppercase">
-                <th class="p-4">Задача</th>
-                <th class="p-4">Ответственный</th>
-                <th class="p-4">Срок</th>
-                <th class="p-4">Статус</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.tasks.map(t => `
-                <tr class="border-b border-theme last:border-0">
-                  <td class="p-4 font-medium">${t.title}</td>
-                  <td class="p-4 muted">${t.assignee}</td>
-                  <td class="p-4 muted">${t.due}</td>
-                  <td class="p-4">
-                    <select onchange="updateTaskStatus(${t.id}, this.value)" class="subtle-bg border border-theme rounded-lg px-2 py-1 text-xs font-semibold">
+
+        ${isAdmin ? `
+          <form onsubmit="addTaskForm(event)" class="card p-5 space-y-3">
+            <div class="font-bold text-sm">Новая задача (галочки всех сотрудников команды появятся автоматически)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="task-title-input" required placeholder="Текст задачи..." class="input-field sm:col-span-2" />
+              <input id="task-due-input" placeholder="Срок (напр. Сегодня)" value="Сегодня" class="input-field" />
+            </div>
+            <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">+ Добавить задачу</button>
+          </form>
+        ` : ''}
+
+        <div class="space-y-4">
+          ${state.tasks.map(t => {
+            const map = t.completedBy || {};
+            const doneCount = state.users.slice(0, 10).filter(u => map[getMemberKey(u)]).length;
+            return `
+              <div class="card p-5 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-base">${escapeHtml(t.title)}</div>
+                    <div class="text-xs muted mt-1">Срок: ${escapeHtml(t.due || 'Без срока')} • Отметили: <b>${doneCount} / ${totalMembers}</b></div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateTaskStatus(${t.id}, this.value)" class="subtle-bg border border-theme rounded-lg px-2.5 py-1.5 text-xs font-semibold">
                       <option ${t.status === 'Ожидает' ? 'selected' : ''}>Ожидает</option>
                       <option ${t.status === 'В работе' ? 'selected' : ''}>В работе</option>
                       <option ${t.status === 'Готово' ? 'selected' : ''}>Готово</option>
                     </select>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    window.updateTaskStatus = (id, status) => {
-      const t = state.tasks.find(x => x.id === id);
-      if (t) { t.status = status; saveState(); renderDashboard(); }
-    };
-
-    window.addTaskPrompt = () => {
-      const title = prompt('Название задачи:');
-      if (!title) return;
-      const assignee = prompt('Ответственный:', state.users[1]?.name || 'Команда');
-      state.tasks.unshift({ id: Date.now(), title, assignee: assignee || 'Команда', status: 'В работе', due: 'На неделе' });
-      saveState(); renderAll();
-    };
-
-    function renderReports() {
-      document.getElementById('tab-reports').innerHTML = `
-        <h2 class="text-2xl font-bold">Отчёты по продажам</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          ${state.reports.map(r => {
-            const p = r.plan ? Math.round((r.fact / r.plan) * 100) : 0;
-            return `
-              <div class="card p-5 space-y-2">
-                <div class="text-sm font-bold">${r.model}</div>
-                <div class="text-3xl font-extrabold" style="color: var(--brand-color);">${p}%</div>
-                <div class="text-xs muted">Факт: <b>${r.fact}</b> / План: <b>${r.plan}</b></div>
+                    ${isAdmin ? `<button onclick="deleteTask(${t.id})" class="text-xs text-red-500 hover:underline cursor-pointer">Удалить</button>` : ''}
+                  </div>
+                </div>
+                ${renderTeamCheckboxes(map, (memberKey, valExpr) => `toggleTaskMember(${t.id}, '${memberKey}', ${valExpr})`)}
               </div>
             `;
           }).join('')}
@@ -544,29 +600,186 @@ window.previewSchedulePhoto = (input) => {
       `;
     }
 
+    window.addTaskForm = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('task-title-input').value.trim();
+      const due = document.getElementById('task-due-input').value.trim() || 'На неделе';
+      if (!title) return;
+      state.tasks.unshift({
+        id: Date.now(),
+        title,
+        assignee: 'Команда',
+        status: 'В работе',
+        due,
+        completedBy: {}
+      });
+      await persistState();
+      renderAll();
+    };
+
+    window.toggleTaskMember = async (taskId, memberKey, checked) => {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.completedBy = task.completedBy || {};
+      task.completedBy[memberKey] = Boolean(checked);
+      await persistState();
+      renderTasks();
+      renderDashboard();
+    };
+
+    window.updateTaskStatus = async (id, status) => {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = status;
+      await persistState();
+      renderDashboard();
+    };
+
+    window.deleteTask = async (id) => {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      await persistState();
+      renderAll();
+    };
+
+    function renderReports() {
+      const isAdmin = currentUser?.role === 'admin';
+      const totalMembers = Math.min(state.users.length, 10);
+
+      document.getElementById('tab-reports').innerHTML = `
+        <h2 class="text-2xl font-bold">Отчёты по продажам и текстовые отчёты</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${state.reports.map(r => {
+            const p = r.plan ? Math.round((r.fact / r.plan) * 100) : 0;
+            return `
+              <div class="card p-5 space-y-2">
+                <div class="text-sm font-bold">${escapeHtml(r.model)}</div>
+                <div class="text-3xl font-extrabold" style="color: var(--brand-color);">${p}%</div>
+                <div class="text-xs muted">Факт: <b>${r.fact}</b> / План: <b>${r.plan}</b></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${isAdmin ? `
+          <form onsubmit="addTextReport(event)" class="card p-5 space-y-3">
+            <div class="font-bold text-sm">Добавить текстовый отчёт (с галочками по команде)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="report-title-input" required placeholder="Заголовок отчёта" class="input-field" />
+              <input id="report-text-input" required placeholder="Текст отчёта..." class="input-field sm:col-span-2" />
+            </div>
+            <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">+ Опубликовать отчёт</button>
+          </form>
+        ` : ''}
+
+        <div class="space-y-4">
+          ${(state.textReports || []).map(rep => {
+            const map = rep.completedBy || {};
+            const doneCount = state.users.slice(0, 10).filter(u => map[getMemberKey(u)]).length;
+            return `
+              <div class="card p-5 space-y-2">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold">${escapeHtml(rep.title)}</div>
+                    <div class="text-xs muted">${escapeHtml(rep.createdAt || '')} • Отметили: <b>${doneCount} / ${totalMembers}</b></div>
+                  </div>
+                  ${isAdmin ? `<button onclick="deleteTextReport(${rep.id})" class="text-xs text-red-500 hover:underline cursor-pointer">Удалить</button>` : ''}
+                </div>
+                <p class="text-sm">${escapeHtml(rep.text)}</p>
+                ${renderTeamCheckboxes(map, (memberKey, valExpr) => `toggleReportMember(${rep.id}, '${memberKey}', ${valExpr})`)}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    window.addTextReport = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('report-title-input').value.trim();
+      const text = document.getElementById('report-text-input').value.trim();
+      if (!title || !text) return;
+      state.textReports.unshift({
+        id: Date.now(),
+        title,
+        text,
+        createdAt: new Date().toLocaleDateString('ru-RU'),
+        completedBy: {}
+      });
+      await persistState();
+      renderReports();
+    };
+
+    window.toggleReportMember = async (reportId, memberKey, checked) => {
+      const rep = state.textReports.find(r => r.id === reportId);
+      if (!rep) return;
+      rep.completedBy = rep.completedBy || {};
+      rep.completedBy[memberKey] = Boolean(checked);
+      await persistState();
+      renderReports();
+    };
+
+    window.deleteTextReport = async (id) => {
+      state.textReports = state.textReports.filter(r => r.id !== id);
+      await persistState();
+      renderReports();
+    };
+
     function renderAudits() {
+      const isAdmin = currentUser?.role === 'admin';
       document.getElementById('tab-audits').innerHTML = `
         <h2 class="text-2xl font-bold">Проверки торговых точек</h2>
+        ${isAdmin ? `
+          <form onsubmit="addAuditEntry(event)" class="card p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="audit-store-input" required placeholder="ТЦ / точка" class="input-field" />
+            <input id="audit-score-input" required placeholder="Оценка (напр. 95%)" value="95%" class="input-field" />
+            <input id="audit-note-input" placeholder="Текстовый комментарий" class="input-field" />
+            <button type="submit" class="btn-brand rounded-xl text-sm font-semibold cursor-pointer py-2">+ Добавить</button>
+          </form>
+        ` : ''}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${state.audits.map(a => `
-            <div class="card p-5 flex items-center justify-between">
+            <div class="card p-5 flex items-start justify-between gap-3">
               <div>
-                <div class="font-bold">${a.store}</div>
-                <div class="text-xs muted mt-1">Дата: ${a.date} • Статус: ${a.status}</div>
+                <div class="font-bold">${escapeHtml(a.store)}</div>
+                <div class="text-xs muted mt-1">Дата: ${escapeHtml(a.date)} • Статус: ${escapeHtml(a.status)}</div>
+                ${a.note ? `<div class="text-sm mt-2">${escapeHtml(a.note)}</div>` : ''}
               </div>
-              <div class="text-xl font-extrabold px-3 py-1.5 rounded-xl subtle-bg" style="color: var(--brand-color);">${a.score}</div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-extrabold px-3 py-1.5 rounded-xl subtle-bg" style="color: var(--brand-color);">${escapeHtml(a.score)}</div>
+                ${isAdmin ? `<button onclick="deleteAuditEntry(${a.id})" class="text-xs text-red-500 hover:underline mt-1 cursor-pointer">Удалить</button>` : ''}
+              </div>
             </div>
           `).join('')}
         </div>
       `;
     }
 
-     function renderMystery() {
+    window.addAuditEntry = async (e) => {
+      e.preventDefault();
+      state.audits.unshift({
+        id: Date.now(),
+        store: document.getElementById('audit-store-input').value.trim(),
+        score: document.getElementById('audit-score-input').value.trim() || '90%',
+        status: 'Пройдена',
+        date: new Date().toLocaleDateString('ru-RU'),
+        note: document.getElementById('audit-note-input').value.trim()
+      });
+      await persistState();
+      renderAudits();
+    };
+
+    window.deleteAuditEntry = async (id) => {
+      state.audits = state.audits.filter(a => a.id !== id);
+      await persistState();
+      renderAudits();
+    };
+
+    function renderMystery() {
       const isAdmin = currentUser?.role === 'admin';
       const teamOptions = (state.users || [])
-        .map(u => `<option value="${u.name}">${u.name}</option>`)
+        .map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`)
         .join('');
- 
+
       document.getElementById('tab-mystery').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl font-bold">Тайный покупатель</h2>
@@ -576,7 +789,7 @@ window.previewSchedulePhoto = (input) => {
             </button>
           ` : ''}
         </div>
- 
+
         ${isAdmin ? `
           <form id="mystery-form" onsubmit="addMysteryEntry(event)" class="hidden card p-5 space-y-4">
             <div class="font-bold text-sm">Новая оценка тайного покупателя</div>
@@ -609,7 +822,7 @@ window.previewSchedulePhoto = (input) => {
             </div>
           </form>
         ` : ''}
- 
+
         <div class="space-y-4">
           ${(state.mystery || []).map(m => {
             const score = Number(m.score) || 0;
@@ -619,14 +832,14 @@ window.previewSchedulePhoto = (input) => {
               <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-bold">${m.store}</span>
-                    ${m.employee ? `<span class="text-xs px-2.5 py-0.5 rounded-full subtle-bg font-medium">👤 ${m.employee}</span>` : ''}
+                    <span class="font-bold">${escapeHtml(m.store)}</span>
+                    ${m.employee ? `<span class="text-xs px-2.5 py-0.5 rounded-full subtle-bg font-medium">👤 ${escapeHtml(m.employee)}</span>` : ''}
                     <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${passed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-red-500/15 text-red-500'}">
                       ${passed ? 'Пройдено' : 'Ниже проходного'}
                     </span>
                   </div>
                   <div class="text-xs muted">Проходной балл: <b>${passScore}</b></div>
-                  <div class="text-sm muted">${m.comment || ''}</div>
+                  <div class="text-sm muted">${escapeHtml(m.comment || '')}</div>
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-2xl font-extrabold" style="color: var(--brand-color);">${score}/100</div>
@@ -639,51 +852,58 @@ window.previewSchedulePhoto = (input) => {
       `;
     }
 
-window.toggleMysteryForm = () => {
-document.getElementById('mystery-form')?.classList.toggle('hidden');
-};
+    window.toggleMysteryForm = () => {
+      document.getElementById('mystery-form')?.classList.toggle('hidden');
+    };
 
-window.addMysteryEntry = async (e) => {
-        e.preventDefault();
-        state.mystery.unshift({
-          id: Date.now(),
-          employee: document.getElementById('m-employee').value.trim(),
-          store: document.getElementById('m-store').value.trim(),
-          score: Number(document.getElementById('m-score').value),
-          passScore: Number(document.getElementById('m-pass').value),
-          comment: document.getElementById('m-comment').value.trim()
-        });
-        if (typeof saveCloudState === 'function') {
-          await saveCloudState();
-        } else {
-          saveState();
-        }
-        renderAll();
-      };
+    window.addMysteryEntry = async (e) => {
+      e.preventDefault();
+      state.mystery.unshift({
+        id: Date.now(),
+        employee: document.getElementById('m-employee').value.trim(),
+        store: document.getElementById('m-store').value.trim(),
+        score: Number(document.getElementById('m-score').value),
+        passScore: Number(document.getElementById('m-pass').value),
+        comment: document.getElementById('m-comment').value.trim()
+      });
+      await persistState();
+      renderAll();
+    };
 
-      window.deleteMysteryEntry = async (id) => {
-        state.mystery = state.mystery.filter(m => m.id !== id);
-        if (typeof saveCloudState === 'function') {
-          await saveCloudState();
-        } else {
-          saveState();
-        }
-        renderAll();
-      };
+    window.deleteMysteryEntry = async (id) => {
+      state.mystery = state.mystery.filter(m => m.id !== id);
+      await persistState();
+      renderAll();
+    };
 
     function renderTeam() {
+      const isAdmin = currentUser?.role === 'admin';
       document.getElementById('tab-team').innerHTML = `
         <h2 class="text-2xl font-bold">Команда с доступом (${state.users.length}/10)</h2>
+        ${isAdmin ? `
+          <form onsubmit="addTeamNote(event)" class="card p-4 flex flex-col sm:flex-row gap-2">
+            <input id="team-note-input" required placeholder="Добавить текстовую заметку для команды..." class="input-field" />
+            <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold shrink-0 cursor-pointer">+ Добавить</button>
+          </form>
+        ` : ''}
+        <div class="space-y-2">
+          ${(state.teamNotes || []).map(n => `
+            <div class="subtle-bg rounded-xl p-3 flex items-center justify-between gap-3 text-sm">
+              <span>${escapeHtml(n.text)}</span>
+              ${isAdmin ? `<button onclick="deleteTeamNote(${n.id})" class="text-xs text-red-500 hover:underline shrink-0 cursor-pointer">Удалить</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${state.users.map(u => `
             <div class="card p-4 flex items-center gap-3">
               <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background: var(--brand-color);">
-                ${u.name.charAt(0).toUpperCase()}
+                ${escapeHtml(u.name.charAt(0).toUpperCase())}
               </div>
               <div class="min-w-0 flex-1">
-                <div class="font-semibold text-sm truncate">${u.name}</div>
-                <div class="text-xs muted truncate">${u.email}</div>
-                <div class="text-[11px] muted">${u.store || 'Торговая точка'}</div>
+                <div class="font-semibold text-sm truncate">${escapeHtml(u.name)}</div>
+                <div class="text-xs muted truncate">${escapeHtml(u.email)}</div>
+                <div class="text-[11px] muted">${escapeHtml(u.store || 'Торговая точка')}</div>
               </div>
               <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-lg subtle-bg">
                 ${u.role === 'admin' ? 'Админ' : 'Участник'}
@@ -694,13 +914,92 @@ window.addMysteryEntry = async (e) => {
       `;
     }
 
-    // ==================== АДМИН-ПАНЕЛЬ (ДОСТУПЫ + ДИЗАЙН И ТЕМЫ) ====================
+    window.addTeamNote = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('team-note-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.teamNotes.unshift({ id: Date.now(), text });
+      input.value = '';
+      await persistState();
+      renderTeam();
+    };
+
+    window.deleteTeamNote = async (id) => {
+      state.teamNotes = state.teamNotes.filter(n => n.id !== id);
+      await persistState();
+      renderTeam();
+    };
+
+    function renderSchedule() {
+      const isAdmin = currentUser?.role === 'admin';
+      const customImg = localStorage.getItem('mx_schedule_img');
+      const imgSrc = customImg || 'Grafik.png';
+
+      document.getElementById('tab-schedule').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl font-bold">График работы</h2>
+          ${isAdmin ? '<label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">📤 Предпросмотр с компьютера<input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" /></label>' : ''}
+        </div>
+
+        ${isAdmin ? `
+          <form onsubmit="addScheduleNote(event)" class="card p-4 flex flex-col sm:flex-row gap-2">
+            <input id="schedule-note-input" required placeholder="Добавить текстовую строку в график / смены..." class="input-field" />
+            <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold shrink-0 cursor-pointer">+ Добавить</button>
+          </form>
+        ` : ''}
+
+        <div class="space-y-2">
+          ${(state.scheduleNotes || []).map(n => `
+            <div class="subtle-bg rounded-xl p-3 flex items-center justify-between gap-3 text-sm">
+              <span>${escapeHtml(n.text)}</span>
+              ${isAdmin ? `<button onclick="deleteScheduleNote(${n.id})" class="text-xs text-red-500 hover:underline shrink-0 cursor-pointer">Удалить</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card p-4 sm:p-6">
+          <img id="schedule-img" src="${imgSrc}" alt="График работы" class="w-full h-auto rounded-xl border border-theme object-contain" onerror="this.style.display='none';document.getElementById('schedule-empty').classList.remove('hidden');" />
+          <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.</div>
+          ${isAdmin ? '<p class="text-xs muted mt-3">💡 Кнопка выше показывает фото только в вашем браузере. Для всей команды обновите файл <b>Grafik.png</b> в репозитории.</p>' : ''}
+        </div>
+      `;
+    }
+
+    window.addScheduleNote = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('schedule-note-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.scheduleNotes.unshift({ id: Date.now(), text });
+      input.value = '';
+      await persistState();
+      renderSchedule();
+    };
+
+    window.deleteScheduleNote = async (id) => {
+      state.scheduleNotes = state.scheduleNotes.filter(n => n.id !== id);
+      await persistState();
+      renderSchedule();
+    };
+
+    window.previewSchedulePhoto = (input) => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        localStorage.setItem('mx_schedule_img', e.target.result);
+        renderSchedule();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // ==================== АДМИН-ПАНЕЛЬ ====================
     function renderAdmin() {
-      const t = state.themes[state.activeThemeKey];
+      const t = state.themes[state.activeThemeKey] || state.themes.samsung_classic;
       document.getElementById('tab-admin').innerHTML = `
         <h2 class="text-2xl font-bold">Админ-панель: дизайн, темы и белый список</h2>
 
-        <!-- Настройка дизайна и цветов -->
         <div class="card p-6 space-y-5">
           <h3 class="font-bold text-lg">🎨 Внешний вид и темы сайта</h3>
 
@@ -712,7 +1011,7 @@ window.addMysteryEntry = async (e) => {
                   <span class="w-4 h-4 rounded-full" style="background:${th.accent}"></span>
                   <span class="w-4 h-4 rounded-full border" style="background:${th.bgPage}"></span>
                 </div>
-                <div class="text-xs font-bold">${th.name}</div>
+                <div class="text-xs font-bold">${escapeHtml(th.name)}</div>
               </button>
             `).join('')}
           </div>
@@ -732,7 +1031,6 @@ window.addMysteryEntry = async (e) => {
             </div>
           </div>
 
-          <!-- Добавление новой темы -->
           <div class="pt-4 border-t border-theme space-y-3">
             <div class="text-sm font-bold">➕ Добавить свою тему в список</div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -743,27 +1041,25 @@ window.addMysteryEntry = async (e) => {
           </div>
         </div>
 
-        <!-- Основные настройки -->
         <div class="card p-6 space-y-4">
           <h3 class="font-bold text-lg">📝 Основные настройки</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold muted mb-1">Название портала</label>
-              <input id="cfg-title" value="${state.portalTitle}" class="input-field" />
+              <input id="cfg-title" value="${escapeHtml(state.portalTitle)}" class="input-field" />
             </div>
             <div>
               <label class="block text-xs font-semibold muted mb-1">PIN-код администратора</label>
-              <input id="cfg-pin" value="${state.adminPin}" class="input-field" />
+              <input id="cfg-pin" value="${escapeHtml(state.adminPin)}" class="input-field" />
             </div>
           </div>
           <div>
             <label class="block text-xs font-semibold muted mb-1">Текст верхнего баннера</label>
-            <input id="cfg-banner" value="${state.banner}" class="input-field" />
+            <input id="cfg-banner" value="${escapeHtml(state.banner)}" class="input-field" />
           </div>
           <button onclick="saveGeneralSettings()" class="btn-brand px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Сохранить настройки</button>
         </div>
 
-        <!-- Управление белым списком (10 почт) -->
         <div class="card p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-lg">🔒 Белый список доступа (${state.users.length} / 10 почт)</h3>
@@ -779,8 +1075,8 @@ window.addMysteryEntry = async (e) => {
             ${state.users.map((u, idx) => `
               <div class="py-3 flex items-center justify-between gap-3 text-sm">
                 <div>
-                  <span class="font-semibold">${u.name}</span>
-                  <span class="muted ml-2">${u.email}</span>
+                  <span class="font-semibold">${escapeHtml(u.name)}</span>
+                  <span class="muted ml-2">${escapeHtml(u.email)}</span>
                 </div>
                 ${u.role === 'admin'
                   ? `<span class="text-xs font-bold muted">Админ</span>`
@@ -793,20 +1089,20 @@ window.addMysteryEntry = async (e) => {
       `;
     }
 
-    window.selectTheme = (key) => {
+    window.selectTheme = async (key) => {
       state.activeThemeKey = key;
-      saveState();
       applyTheme(key);
+      await persistState();
       renderAdmin();
     };
 
-    window.updateCustomColor = (prop, value) => {
+    window.updateCustomColor = async (prop, value) => {
       state.themes[state.activeThemeKey][prop] = value;
-      saveState();
       applyTheme(state.activeThemeKey);
+      await persistState();
     };
 
-    window.addNewTheme = () => {
+    window.addNewTheme = async () => {
       const name = document.getElementById('new-theme-name').value.trim();
       const brand = document.getElementById('new-theme-brand').value;
       if (!name) return alert('Введите название темы');
@@ -818,21 +1114,21 @@ window.addMysteryEntry = async (e) => {
         brandHover: brand
       };
       state.activeThemeKey = key;
-      saveState();
       applyTheme(key);
+      await persistState();
       renderAdmin();
     };
 
-    window.saveGeneralSettings = () => {
+    window.saveGeneralSettings = async () => {
       state.portalTitle = document.getElementById('cfg-title').value.trim() || state.portalTitle;
       state.banner = document.getElementById('cfg-banner').value.trim() || state.banner;
       state.adminPin = document.getElementById('cfg-pin').value.trim() || state.adminPin;
-      saveState();
+      await persistState();
       renderAll();
-      alert('Настройки сохранены!');
+      alert('Настройки сохранены и синхронизированы!');
     };
 
-    window.addWhitelistUser = () => {
+    window.addWhitelistUser = async () => {
       if (state.users.length >= 10) return alert('Достигнут лимит: максимум 10 человек.');
       const email = document.getElementById('new-user-email').value.trim().toLowerCase();
       const name = document.getElementById('new-user-name').value.trim();
@@ -840,17 +1136,16 @@ window.addMysteryEntry = async (e) => {
       if (!email || !email.includes('@')) return alert('Введите корректный email');
       if (state.users.some(u => u.email.toLowerCase() === email)) return alert('Эта почта уже в списке');
       state.users.push({ email, name: name || email.split('@')[0], role: 'member', store });
-      saveState();
+      await persistState();
       renderAll();
     };
 
-    window.removeWhitelistUser = (idx) => {
+    window.removeWhitelistUser = async (idx) => {
       state.users.splice(idx, 1);
-      saveState();
+      await persistState();
       renderAll();
     };
 
-    // Автовход если сессия уже открыта
     const savedEmail = sessionStorage.getItem('mx_user_email');
     if (savedEmail) {
       const found = state.users.find(u => u.email.toLowerCase() === savedEmail.toLowerCase());
@@ -859,45 +1154,79 @@ window.addMysteryEntry = async (e) => {
       applyTheme(state.activeThemeKey);
     }
   </script>
-<script type="module">
-  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import {
-    getFirestore,
-    doc,
-    setDoc,
-    onSnapshot
-  } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyCn_RmwGBkno8oatg8e013fTM3IGWzC28Y",
-    authDomain: "samsung-9b0b9.firebaseapp.com",
-    projectId: "samsung-9b0b9",
-    storageBucket: "samsung-9b0b9.firebasestorage.app",
-    messagingSenderId: "977252209925",
-    appId: "1:977252209925:web:9958bc78d0cd382935936c",
-    measurementId: "G-L50GTYQ3P9"
-  };
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const portalDocRef = doc(db, 'portals', 'samsung-mobile');
+    const firebaseConfig = {
+      apiKey: "AIzaSyCn_RmwGBkno8oatg8e013fTM3IGWzC28Y",
+      authDomain: "samsung-9b0b9.firebaseapp.com",
+      projectId: "samsung-9b0b9",
+      storageBucket: "samsung-9b0b9.firebasestorage.app",
+      messagingSenderId: "977252209925",
+      appId: "1:977252209925:web:9958bc78d0cd382935936c",
+      measurementId: "G-L50GTYQ3P9"
+    };
 
-  window.saveCloudState = async () => {
-    localStorage.setItem('mx_portal_state', JSON.stringify(state));
-    await setDoc(portalDocRef, { mystery: state.mystery || [] }, { merge: true });
-  };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const portalDocRef = doc(db, 'portals', 'samsung-mobile');
 
-  onSnapshot(portalDocRef, (snap) => {
-    if (!snap.exists()) return;
-    const data = snap.data();
-    if (Array.isArray(data.mystery)) {
-      state.mystery = data.mystery;
-      localStorage.setItem('mx_portal_state', JSON.stringify(state));
-      if (typeof renderAll === 'function' && currentUser) {
-        renderAll();
+    const SYNC_KEYS = [
+      'portalTitle',
+      'banner',
+      'activeThemeKey',
+      'themes',
+      'users',
+      'overviewNotes',
+      'tasks',
+      'reports',
+      'textReports',
+      'audits',
+      'mystery',
+      'teamNotes',
+      'scheduleNotes'
+    ];
+
+    window.saveCloudState = async () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const payload = {};
+      for (const key of SYNC_KEYS) {
+        if (state[key] !== undefined) {
+          payload[key] = state[key];
+        }
       }
-    }
-  });
-</script>
+      await setDoc(portalDocRef, payload, { merge: true });
+    };
+
+    onSnapshot(portalDocRef, (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      let changed = false;
+
+      for (const key of SYNC_KEYS) {
+        if (data[key] !== undefined) {
+          state[key] = data[key];
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const activeTag = document.activeElement?.tagName;
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+        if (typeof renderAll === 'function' && currentUser && !isTyping) {
+          renderAll();
+          switchTab(currentTab);
+        }
+      }
+    });
+  </script>
 </body>
 </html>
