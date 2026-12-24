@@ -182,6 +182,7 @@
         <button data-tab="mystery" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">🕵️ Тайный покупатель</button>
         <button data-tab="team" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">👥 Команда (10)</button>
         <button data-tab="schedule" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">📅 График</button>
+        <button data-tab="weeks" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">📋 Таблица недель</button>
         <button data-tab="admin" id="admin-tab-btn" class="nav-btn hidden items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap cursor-pointer">⚙️ Админ-панель и дизайн</button>
       </nav>
 
@@ -213,6 +214,7 @@
       <section id="tab-mystery" class="tab-panel hidden space-y-6"></section>
       <section id="tab-team" class="tab-panel hidden space-y-6"></section>
       <section id="tab-schedule" class="tab-panel hidden space-y-6"></section>
+      <section id="tab-weeks" class="tab-panel hidden space-y-6"></section>
       <section id="tab-admin" class="tab-panel hidden space-y-6"></section>
     </main>
   </div>
@@ -296,6 +298,18 @@
       ],
       scheduleNotes: [
         { id: 1, text: 'Смены на этой неделе по согласованию с руководителем.' }
+      ],
+      weeklyTables: [
+        {
+          id: 'week_default',
+          title: 'Неделя 1 (пустая таблица)',
+          columns: ['Сотрудник / Точка', 'Показатель', 'Значение', 'Комментарий'],
+          rows: [
+            { id: 1, cells: ['', '', '', ''], updatedBy: '', updatedAt: '' },
+            { id: 2, cells: ['', '', '', ''], updatedBy: '', updatedAt: '' },
+            { id: 3, cells: ['', '', '', ''], updatedBy: '', updatedAt: '' }
+          ]
+        }
       ]
     };
 
@@ -345,6 +359,7 @@
     let state = loadState();
     let currentUser = null;
     let currentTab = 'dashboard';
+    let activeWeekId = null;
 
     function applyTheme(themeKey) {
       const t = state.themes[themeKey] || state.themes.samsung_classic;
@@ -488,6 +503,7 @@
       renderMystery();
       renderTeam();
       renderSchedule();
+      renderWeeklyTables();
       if (currentUser && currentUser.role === 'admin') renderAdmin();
     }
 
@@ -1174,6 +1190,257 @@
       reader.readAsDataURL(file);
     };
 
+    // ==================== ТАБЛИЦЫ ПО НЕДЕЛЯМ ====================
+    function ensureWeeklyTables() {
+      if (!Array.isArray(state.weeklyTables) || !state.weeklyTables.length) {
+        state.weeklyTables = structuredClone(DEFAULT_STATE.weeklyTables);
+      }
+      if (!activeWeekId || !state.weeklyTables.some(w => w.id === activeWeekId)) {
+        activeWeekId = state.weeklyTables[0].id;
+      }
+      return state.weeklyTables.find(w => w.id === activeWeekId) || state.weeklyTables[0];
+    }
+
+    function renderWeeklyTables() {
+      const isAdmin = currentUser?.role === 'admin';
+      const week = ensureWeeklyTables();
+      const cols = Array.isArray(week.columns) && week.columns.length
+        ? week.columns
+        : ['Колонка 1', 'Колонка 2', 'Колонка 3'];
+      const rows = Array.isArray(week.rows) ? week.rows : [];
+
+      document.getElementById('tab-weeks').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Таблица по неделям</h2>
+            <p class="text-xs muted mt-0.5">Пользователи заполняют строки текущей недели, руководитель добавляет новые недели.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportWeekCsv()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer">
+              ⬇️ Скачать CSV
+            </button>
+            ${isAdmin ? `
+              <button type="button" onclick="toggleNewWeekForm()" class="btn-brand px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                + Новая неделя
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          ${state.weeklyTables.map(w => `
+            <button
+              type="button"
+              onclick="selectWeek('${escapeHtml(w.id)}')"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition cursor-pointer ${w.id === week.id ? 'text-white border-transparent' : 'border-theme subtle-bg'}"
+              style="${w.id === week.id ? 'background: var(--brand-color);' : ''}"
+            >
+              ${escapeHtml(w.title)}
+            </button>
+          `).join('')}
+        </div>
+
+        ${isAdmin ? `
+          <form id="new-week-form" onsubmit="createNewWeek(event)" class="hidden card p-5 space-y-3">
+            <div class="font-bold text-sm">Создать пустую таблицу на новую неделю</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="new-week-title" required placeholder="Напр. Неделя 52 (21–27 дек)" class="input-field" />
+              <input id="new-week-cols" value="${escapeHtml(cols.join(', '))}" placeholder="Колонки через запятую" class="input-field sm:col-span-2" />
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-xs muted flex items-center gap-2">
+                Пустых строк:
+                <input id="new-week-rows" type="number" min="1" max="50" value="5" class="input-field w-20 py-1.5 px-2.5 text-sm" />
+              </label>
+              <button type="submit" class="btn-brand px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Создать неделю</button>
+              <button type="button" onclick="toggleNewWeekForm()" class="px-3 py-2 rounded-xl text-xs border border-theme cursor-pointer">Отмена</button>
+            </div>
+          </form>
+        ` : ''}
+
+        <div class="card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-base">${escapeHtml(week.title)}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="addWeekRow()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer">
+                + Добавить строку
+              </button>
+              ${isAdmin ? `
+                <button type="button" onclick="addWeekColumn()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer">
+                  + Колонка
+                </button>
+                ${state.weeklyTables.length > 1 ? `
+                  <button type="button" onclick="deleteCurrentWeek()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-red-500 border border-red-500/30 cursor-pointer">
+                    Удалить неделю
+                  </button>
+                ` : ''}
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-theme text-left">
+                  <th class="py-2.5 px-2 text-xs font-bold uppercase muted w-10">#</th>
+                  ${cols.map((c, cIdx) => `
+                    <th class="py-2.5 px-2 text-xs font-bold uppercase muted min-w-[150px]">
+                      ${isAdmin
+                        ? `<input value="${escapeHtml(c)}" onchange="renameWeekColumn(${cIdx}, this.value)" class="bg-transparent border-b border-transparent focus:border-theme outline-none font-bold uppercase text-xs w-full" />`
+                        : escapeHtml(c)
+                      }
+                    </th>
+                  `).join('')}
+                  <th class="py-2.5 px-2 text-xs font-bold uppercase muted">Кто обновил</th>
+                  <th class="py-2.5 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/60">
+                ${rows.map((row, rIdx) => {
+                  const cells = Array.isArray(row.cells) ? row.cells : [];
+                  return `
+                    <tr>
+                      <td class="py-2 px-2 text-xs muted">${rIdx + 1}</td>
+                      ${cols.map((_, cIdx) => `
+                        <td class="py-1.5 px-1.5">
+                          <input
+                            value="${escapeHtml(cells[cIdx] ?? '')}"
+                            placeholder="—"
+                            onchange="updateWeekCell(${row.id}, ${cIdx}, this.value)"
+                            class="input-field py-1.5 px-2.5 text-sm"
+                          />
+                        </td>
+                      `).join('')}
+                      <td class="py-2 px-2 text-xs muted whitespace-nowrap">
+                        ${row.updatedBy ? `${escapeHtml(row.updatedBy)}<br><span class="text-[10px]">${escapeHtml(row.updatedAt || '')}</span>` : '—'}
+                      </td>
+                      <td class="py-2 px-1 text-center">
+                        <button type="button" onclick="deleteWeekRow(${row.id})" class="text-xs text-red-500 hover:underline cursor-pointer" title="Удалить строку">✕</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectWeek = (weekId) => {
+      activeWeekId = weekId;
+      renderWeeklyTables();
+    };
+
+    window.toggleNewWeekForm = () => {
+      document.getElementById('new-week-form')?.classList.toggle('hidden');
+    };
+
+    window.createNewWeek = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('new-week-title').value.trim();
+      const colsRaw = document.getElementById('new-week-cols').value;
+      const rowCount = Math.max(1, Math.min(50, Number(document.getElementById('new-week-rows').value) || 5));
+      const columns = colsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      const finalCols = columns.length ? columns : ['Сотрудник / Точка', 'Показатель', 'Значение', 'Комментарий'];
+
+      const newWeek = {
+        id: 'week_' + Date.now(),
+        title: title || `Неделя ${state.weeklyTables.length + 1}`,
+        columns: finalCols,
+        rows: Array.from({ length: rowCount }, (_, i) => ({
+          id: Date.now() + i,
+          cells: finalCols.map(() => ''),
+          updatedBy: '',
+          updatedAt: ''
+        }))
+      };
+
+      state.weeklyTables.unshift(newWeek);
+      activeWeekId = newWeek.id;
+      await persistState();
+      renderWeeklyTables();
+    };
+
+    window.addWeekRow = async () => {
+      const week = ensureWeeklyTables();
+      const colCount = (week.columns || []).length || 1;
+      week.rows = week.rows || [];
+      week.rows.push({
+        id: Date.now(),
+        cells: Array.from({ length: colCount }, () => ''),
+        updatedBy: '',
+        updatedAt: ''
+      });
+      await persistState();
+      renderWeeklyTables();
+    };
+
+    window.deleteWeekRow = async (rowId) => {
+      const week = ensureWeeklyTables();
+      week.rows = (week.rows || []).filter(r => r.id !== rowId);
+      await persistState();
+      renderWeeklyTables();
+    };
+
+    window.addWeekColumn = async () => {
+      const week = ensureWeeklyTables();
+      week.columns = week.columns || [];
+      week.columns.push(`Колонка ${week.columns.length + 1}`);
+      (week.rows || []).forEach(r => {
+        r.cells = r.cells || [];
+        r.cells.push('');
+      });
+      await persistState();
+      renderWeeklyTables();
+    };
+
+    window.renameWeekColumn = async (colIdx, newName) => {
+      const week = ensureWeeklyTables();
+      if (!week.columns || !week.columns[colIdx]) return;
+      week.columns[colIdx] = newName.trim() || `Колонка ${colIdx + 1}`;
+      await persistState();
+    };
+
+    window.updateWeekCell = async (rowId, colIdx, value) => {
+      const week = ensureWeeklyTables();
+      const row = (week.rows || []).find(r => r.id === rowId);
+      if (!row) return;
+      row.cells = row.cells || [];
+      while (row.cells.length <= colIdx) row.cells.push('');
+      row.cells[colIdx] = value;
+      row.updatedBy = currentUser?.name || currentUser?.email || 'Пользователь';
+      row.updatedAt = new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      await persistState();
+      renderWeeklyTables();
+    };
+
+    window.deleteCurrentWeek = async () => {
+      if (state.weeklyTables.length <= 1) return;
+      const week = ensureWeeklyTables();
+      state.weeklyTables = state.weeklyTables.filter(w => w.id !== week.id);
+      activeWeekId = state.weeklyTables[0].id;
+      await persistState();
+      renderWeeklyTables();
+    };
+
+    window.exportWeekCsv = () => {
+      const week = ensureWeeklyTables();
+      const cols = week.columns || [];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        [...cols, 'Кто обновил', 'Когда'].map(esc).join(';'),
+        ...(week.rows || []).map(r => [...cols.map((_, i) => r.cells?.[i] ?? ''), r.updatedBy || '', r.updatedAt || ''].map(esc).join(';'))
+      ];
+      const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(week.title || 'table').replace(/[^\wа-яА-ЯёЁ-]+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
     // ==================== АДМИН-ПАНЕЛЬ ====================
     function renderAdmin() {
       const t = state.themes[state.activeThemeKey] || state.themes.samsung_classic;
@@ -1522,7 +1789,8 @@
       'audits',
       'mystery',
       'teamNotes',
-      'scheduleNotes'
+      'scheduleNotes',
+      'weeklyTables'
     ];
 
     window.saveCloudState = async () => {
@@ -1551,7 +1819,7 @@
       if (changed) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const activeTag = document.activeElement?.tagName;
-        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
         if (typeof renderAll === 'function' && currentUser && !isTyping) {
           renderAll();
           switchTab(currentTab);
