@@ -40,8 +40,7 @@
       --bad: #dc2626;
     }
 
-    * { -webkit-tap-highlight-color: transparent; }
-
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -51,45 +50,58 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 30%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
-    ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text-muted) 50%, transparent); background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--text-muted) 28%, transparent);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--text-muted) 48%, transparent);
+      background-clip: padding-box;
+    }
 
     .card {
-      background-color: var(--bg-card);
+      background-color: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
-      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 24px -6px rgba(15, 23, 42, 0.05);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.12); }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.14);
+      border-color: color-mix(in srgb, var(--brand-color) 35%, var(--border-color));
+    }
 
     .btn-brand {
-      background-color: var(--brand-color);
+      background: linear-gradient(135deg, var(--brand-color), color-mix(in srgb, var(--brand-color) 76%, var(--accent-color)));
       color: #ffffff;
-      transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
-      box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--brand-color) 60%, transparent);
+      transition: filter 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand-color) 65%, transparent);
     }
-    .btn-brand:hover { background-color: var(--brand-hover); }
-    .btn-brand:active { transform: scale(0.97); }
+    .btn-brand:hover { filter: brightness(1.06); }
+    .btn-brand:active { transform: scale(0.98); }
     .btn-brand:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-ghost {
       border: 1px solid var(--border-color);
-      transition: all 0.2s ease;
+      background: transparent;
+      transition: all 0.18s ease;
     }
     .btn-ghost:hover { background: var(--bg-subtle); }
 
     .nav-btn {
       color: var(--text-muted);
-      transition: all 0.2s ease;
-      position: relative;
+      transition: all 0.18s ease;
     }
     .nav-btn.active {
-      background-color: var(--brand-color);
+      background: linear-gradient(135deg, var(--brand-color), color-mix(in srgb, var(--brand-color) 78%, var(--accent-color)));
       color: #ffffff;
-      box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--brand-color) 55%, transparent);
+      box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand-color) 60%, transparent);
     }
     .nav-btn:not(.active):hover { background-color: var(--bg-subtle); color: var(--text-main); }
 
@@ -98,7 +110,7 @@
       border: 1px solid var(--border-color);
       color: var(--text-main);
       border-radius: 0.75rem;
-      padding: 0.6rem 0.9rem;
+      padding: 0.62rem 0.9rem;
       width: 100%;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
@@ -114,19 +126,17 @@
     .subtle-bg { background-color: var(--bg-subtle); }
     .border-theme { border-color: var(--border-color); }
 
-    /* ---------- Tab panels ---------- */
-    .tab-panel { animation: panelIn 0.28s ease both; }
+    .tab-panel { animation: panelIn 0.24s ease both; }
     @keyframes panelIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ---------- Toast ---------- */
     #toast-wrap {
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      z-index: 100;
+      z-index: 120;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -141,22 +151,22 @@
       border: 1px solid var(--border-color);
       border-radius: 0.9rem;
       padding: 0.75rem 1rem;
-      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.28);
       display: flex;
       align-items: center;
       gap: 0.75rem;
       font-size: 0.85rem;
       font-weight: 500;
-      animation: toastIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      animation: toastIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
     }
-    .toast.leaving { animation: toastOut 0.25s ease both; }
+    .toast.leaving { animation: toastOut 0.22s ease both; }
     @keyframes toastIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes toastOut {
       from { opacity: 1; transform: translateY(0) scale(1); }
-      to { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 0; transform: translateY(8px) scale(0.96); }
     }
     .toast-action {
       color: var(--brand-color);
@@ -167,20 +177,17 @@
     }
     .toast-action:hover { text-decoration: underline; }
 
-    /* ---------- Snow ---------- */
     #snow-canvas {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       pointer-events: none; z-index: 45; display: none;
     }
     #snow-canvas.active { display: block; }
 
-    /* ---------- Progress ring ---------- */
     .ring-track { stroke: color-mix(in srgb, var(--text-muted) 18%, transparent); }
     .ring-fill { stroke: var(--brand-color); transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-    /* ---------- Badges / chips ---------- */
     .chip {
-      padding: 0.3rem 0.85rem;
+      padding: 0.35rem 0.9rem;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 600;
@@ -188,6 +195,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
       white-space: nowrap;
+      background: var(--bg-card);
     }
     .chip:hover { background: var(--bg-subtle); }
     .chip.on {
@@ -196,13 +204,11 @@
       color: #fff;
     }
 
-    /* ---------- Weekly table ---------- */
     .week-table thead th {
       position: sticky; top: 0;
       background: var(--bg-card);
       z-index: 5;
     }
-    .week-table tbody tr { transition: background-color 0.15s ease; }
     .week-table tbody tr:hover { background: color-mix(in srgb, var(--bg-subtle) 55%, transparent); }
     .cell-flash { animation: cellFlash 0.9s ease; }
     @keyframes cellFlash {
@@ -210,7 +216,6 @@
       100% { background: var(--bg-subtle); }
     }
 
-    /* ---------- Auth error shake ---------- */
     .shake { animation: shake 0.45s ease; }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -220,20 +225,17 @@
       80% { transform: translateX(3px); }
     }
 
-    /* ---------- Focus visible ---------- */
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, label:focus-visible {
       outline: 2px solid var(--brand-color);
       outline-offset: 2px;
     }
 
-    /* ---------- Sticky mobile tab strip ---------- */
     #mobile-tabs {
       position: sticky; top: 0; z-index: 40;
       background: color-mix(in srgb, var(--bg-page) 88%, transparent);
       backdrop-filter: blur(12px);
     }
 
-    /* ---------- Custom checkbox ---------- */
     .team-check input { accent-color: var(--ok); }
 
     select.input-field, select {
@@ -244,8 +246,18 @@
       padding-right: 2.2rem;
     }
 
+    .kbd {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.4rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
     @media print {
-      aside, #mobile-tabs, #snow-canvas, #toast-wrap, #banner-box, .no-print { display: none !important; }
+      aside, #mobile-tabs, #snow-canvas, #toast-wrap, #banner-box, #cmdk-modal, #lightbox-modal, #member-stats-modal, .no-print { display: none !important; }
       body { background: #fff; }
       .card { box-shadow: none; border: 1px solid #ddd; }
     }
@@ -257,11 +269,39 @@
   <!-- Тосты -->
   <div id="toast-wrap" aria-live="polite"></div>
 
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div id="cmdk-modal" class="hidden fixed inset-0 z-[110] bg-slate-950/60 backdrop-blur-sm p-4 flex items-start justify-center pt-[12vh]" onclick="if(event.target===this) closeCmdk()">
+    <div class="card w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-theme">
+        <span class="text-base">⌘</span>
+        <input id="cmdk-input" type="text" placeholder="Перейти в раздел или выполнить действие..." class="w-full bg-transparent outline-none text-sm" oninput="renderCmdkList()" />
+        <button type="button" onclick="closeCmdk()" class="kbd cursor-pointer">ESC</button>
+      </div>
+      <div id="cmdk-list" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно статистики сотрудника -->
+  <div id="member-stats-modal" class="hidden fixed inset-0 z-[108] bg-slate-950/65 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" onclick="if(event.target===this) closeMemberStats()">
+    <div class="card w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div id="member-stats-header" class="p-5 sm:p-6 border-b border-theme flex items-start justify-between gap-4 shrink-0" style="background: var(--bg-card);"></div>
+      <div id="member-stats-body" class="p-5 sm:p-6 overflow-y-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox для изображений -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[115] bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center" onclick="closeLightbox()">
+    <div class="max-w-5xl max-h-[90vh] relative" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeLightbox()" class="absolute -top-10 right-0 text-white text-sm font-semibold px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer">Закрыть ✕</button>
+      <img id="lightbox-img" src="" alt="Просмотр" class="max-h-[85vh] w-auto rounded-2xl border border-white/20 shadow-2xl object-contain" />
+    </div>
+  </div>
+
   <!-- ==================== ЭКРАН ВХОДА ==================== -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
     <div class="absolute inset-0 pointer-events-none" style="background:
-      radial-gradient(600px 300px at 15% 10%, color-mix(in srgb, var(--brand-color) 12%, transparent), transparent 70%),
-      radial-gradient(500px 280px at 85% 90%, color-mix(in srgb, var(--accent-color) 12%, transparent), transparent 70%);"></div>
+      radial-gradient(650px 340px at 15% 10%, color-mix(in srgb, var(--brand-color) 15%, transparent), transparent 70%),
+      radial-gradient(560px 320px at 85% 90%, color-mix(in srgb, var(--accent-color) 15%, transparent), transparent 70%);"></div>
 
     <div id="auth-card" class="card w-full max-w-md p-8 relative">
       <div class="flex items-center gap-3 mb-6">
@@ -307,17 +347,23 @@
   <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
     <!-- Sidebar (desktop) -->
     <aside class="hidden lg:flex w-72 shrink-0 border-r border-theme p-4 flex-col gap-4 sticky top-0 h-screen" style="background-color: var(--bg-card);">
-      <div class="flex items-center gap-3 px-1">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-white" style="background: var(--brand-color);">S</div>
-        <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate" id="brand-title">Samsung MX Hub</div>
-          <div class="text-[11px] muted">Mobile Experience</div>
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-white shrink-0" style="background: var(--brand-color);">S</div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm leading-tight truncate" id="brand-title">Samsung MX Hub</div>
+            <div class="text-[11px] muted flex items-center gap-1.5">
+              <span id="sync-dot" class="w-2 h-2 rounded-full inline-block" style="background: var(--ok);"></span>
+              <span id="sync-label">Синхронизировано</span>
+            </div>
+          </div>
         </div>
+        <button type="button" onclick="openCmdk()" class="kbd cursor-pointer hover:opacity-80" title="Быстрый поиск (Ctrl+K)">⌘K</button>
       </div>
 
       <nav id="sidebar-nav" class="flex flex-col gap-1 overflow-y-auto pr-1"></nav>
 
-      <div class="mt-auto pt-4 border-t border-theme space-y-3">
+      <div class="mt-auto pt-4 border-t border-theme space-y-2.5">
         <button id="snow-toggle-btn" type="button" class="btn-ghost w-full py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer" aria-pressed="true" title="Включить или выключить снег">
           <span id="snow-btn-icon">❄️</span><span id="snow-btn-label">Снег: ВКЛ</span>
         </button>
@@ -326,7 +372,7 @@
           <div class="text-[11px] muted truncate" id="current-user-email">—</div>
           <div class="mt-1.5 inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full text-white" id="current-user-role" style="background: var(--brand-color);">Сотрудник</div>
         </div>
-        <button id="logout-btn" class="w-full py-2 rounded-xl text-xs font-semibold border border-theme hover:opacity-70 transition cursor-pointer" style="color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent);">
+        <button id="logout-btn" class="w-full py-2 rounded-xl text-xs font-semibold border border-theme hover:opacity-80 transition cursor-pointer" style="color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent);">
           Выйти
         </button>
       </div>
@@ -343,6 +389,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openCmdk()" class="btn-ghost px-2 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" title="Поиск">⌘K</button>
           <button id="m-snow-btn" type="button" class="btn-ghost px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">❄️</button>
           <button id="m-logout-btn" type="button" class="btn-ghost px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" title="Выйти">⏻</button>
         </div>
@@ -446,7 +493,7 @@
         { id: 3, store: 'ТЦ Колумбус', score: 97, comment: 'Безупречное приветствие и знание моделей.' }
       ],
       teamNotes: [
-        { id: 1, text: 'Напоминание: актуальные контакты и точки закреплены в списке ниже.' }
+        { id: 1, text: 'Напоминание: актуальные контакты и точки закреплены в списке ниже. Нажмите на любого сотрудника, чтобы открыть его статистику.' }
       ],
       scheduleNotes: [
         { id: 1, text: 'Смены на этой неделе по согласованию с руководителем.' }
@@ -477,7 +524,11 @@
       { tab: 'admin', icon: '⚙️', label: 'Админ и дизайн', adminOnly: true }
     ];
 
-    // ============ Хелперы ============
+    function cloneDefault() {
+      if (typeof structuredClone === 'function') return structuredClone(DEFAULT_STATE);
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
     function escapeHtml(str = '') {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -503,18 +554,28 @@
       return 'Доброй ночи';
     }
 
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (dot) {
+        dot.style.background = mode === 'ok' ? 'var(--ok)' : mode === 'busy' ? 'var(--warn)' : 'var(--bad)';
+      }
+      if (label) label.textContent = text;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return cloneDefault();
         const parsed = JSON.parse(raw);
+        const base = cloneDefault();
         return {
-          ...structuredClone(DEFAULT_STATE),
+          ...base,
           ...parsed,
-          themes: { ...structuredClone(PRESET_THEMES), ...(parsed.themes || {}) }
+          themes: { ...JSON.parse(JSON.stringify(PRESET_THEMES)), ...(parsed.themes || {}) }
         };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return cloneDefault();
       }
     }
 
@@ -524,8 +585,17 @@
 
     async function persistState() {
       saveState();
+      setSyncStatus('busy', 'Сохранение...');
       if (typeof window.saveCloudState === 'function') {
-        try { await window.saveCloudState(); } catch (err) { console.error('Ошибка синхронизации с Firestore:', err); }
+        try {
+          await window.saveCloudState();
+          setSyncStatus('ok', 'Синхронизировано');
+        } catch (err) {
+          console.error('Ошибка синхронизации с Firestore:', err);
+          setSyncStatus('err', 'Офлайн-режим');
+        }
+      } else {
+        setSyncStatus('ok', 'Локально');
       }
     }
 
@@ -535,9 +605,378 @@
     let activeWeekId = null;
     let taskFilter = 'Все';
     let taskSearch = '';
+    let taskView = 'list';
     let mysteryFilter = 'Все';
+    let auditSearch = '';
+    let teamSearch = '';
+    let openStatsEmail = null;
 
-    // ============ Тосты (замена alert) ============
+    // ============ Lightbox ============
+    window.openLightbox = (src) => {
+      if (!src) return;
+      const img = document.getElementById('lightbox-img');
+      const modal = document.getElementById('lightbox-modal');
+      if (img && modal) {
+        img.src = src;
+        modal.classList.remove('hidden');
+      }
+    };
+    window.closeLightbox = () => {
+      document.getElementById('lightbox-modal')?.classList.add('hidden');
+    };
+
+    // ============ СТАТИСТИКА СОТРУДНИКА ============
+    function getMemberStats(user) {
+      const key = getMemberKey(user);
+      const nameLower = (user.name || '').trim().toLowerCase();
+      const emailLower = (user.email || '').trim().toLowerCase();
+      const matchesUserText = (txt) => {
+        if (!txt) return false;
+        const t = String(txt).toLowerCase();
+        return (nameLower && t.includes(nameLower)) || (emailLower && t.includes(emailLower));
+      };
+
+      const tasksAll = state.tasks || [];
+      const tasksCompleted = tasksAll.filter(t => Boolean(t.completedBy?.[key]));
+      const tasksAssigned = tasksAll.filter(t => matchesUserText(t.assignee));
+      const tasksPending = tasksAll.filter(t => !t.completedBy?.[key] && (t.status !== 'Готово' || matchesUserText(t.assignee)));
+      const tasksCompletionPct = tasksAll.length ? Math.round((tasksCompleted.length / tasksAll.length) * 100) : 0;
+
+      const textReportsAll = state.textReports || [];
+      const reportsCompleted = textReportsAll.filter(r => Boolean(r.completedBy?.[key]));
+      const reportsPending = textReportsAll.filter(r => !r.completedBy?.[key]);
+
+      const mysteryList = (state.mystery || []).filter(m => matchesUserText(m.employee));
+      const mysteryAvg = mysteryList.length
+        ? Math.round(mysteryList.reduce((s, m) => s + Number(m.score || 0), 0) / mysteryList.length)
+        : null;
+
+      const weeklyEntries = [];
+      (state.weeklyTables || []).forEach(week => {
+        const cols = week.columns || [];
+        (week.rows || []).forEach((row, rIdx) => {
+          const cells = row.cells || [];
+          const updatedByMe = matchesUserText(row.updatedBy);
+          const mentionedInCells = cells.some(c => matchesUserText(c));
+          const hasAnyContent = cells.some(c => String(c || '').trim() !== '');
+          if ((updatedByMe || mentionedInCells) && hasAnyContent) {
+            weeklyEntries.push({
+              weekId: week.id,
+              weekTitle: week.title || 'Неделя',
+              rowNum: rIdx + 1,
+              updatedBy: row.updatedBy || '—',
+              updatedAt: row.updatedAt || '',
+              updatedByMe,
+              pairs: cols.map((colName, cIdx) => ({ col: colName, val: cells[cIdx] ?? '' }))
+            });
+          }
+        });
+      });
+
+      const overviewNotesByUser = (state.overviewNotes || []).filter(n => matchesUserText(n.author));
+
+      return {
+        key,
+        tasksAll,
+        tasksCompleted,
+        tasksAssigned,
+        tasksPending,
+        tasksCompletionPct,
+        textReportsAll,
+        reportsCompleted,
+        reportsPending,
+        mysteryList,
+        mysteryAvg,
+        weeklyEntries,
+        overviewNotesByUser
+      };
+    }
+
+    window.openMemberStats = (email) => {
+      const user = (state.users || []).find(u => u.email.toLowerCase() === String(email || '').toLowerCase());
+      if (!user) return;
+      openStatsEmail = user.email;
+      const modal = document.getElementById('member-stats-modal');
+      const header = document.getElementById('member-stats-header');
+      const body = document.getElementById('member-stats-body');
+      if (!modal || !header || !body) return;
+
+      const st = getMemberStats(user);
+      const isAdmin = currentUser?.role === 'admin';
+      const canEditOwn = currentUser && (isAdmin || getMemberKey(currentUser) === st.key);
+
+      header.innerHTML = `
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-extrabold text-lg shrink-0 shadow" style="background: var(--brand-color);">
+            ${escapeHtml((user.name || '?').charAt(0).toUpperCase())}
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-lg sm:text-xl font-bold truncate">${escapeHtml(user.name)}</h3>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full text-white" style="background: var(--brand-color);">
+                ${user.role === 'admin' ? 'Админ' : escapeHtml(user.role || 'Сотрудник')}
+              </span>
+            </div>
+            <div class="text-xs muted truncate mt-0.5">${escapeHtml(user.email)} • ${escapeHtml(user.store || 'Торговая точка')}</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeMemberStats()" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0">Закрыть ✕</button>
+      `;
+
+      body.innerHTML = `
+        <!-- Сводные KPI -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="subtle-bg rounded-xl p-3.5 border border-theme">
+            <div class="text-[11px] font-semibold uppercase muted">Задачи</div>
+            <div class="text-2xl font-extrabold mt-1 tabular-nums">${st.tasksCompleted.length}/${st.tasksAll.length}</div>
+            <div class="text-[11px] muted">выполнено (${st.tasksCompletionPct}%)</div>
+          </div>
+          <div class="subtle-bg rounded-xl p-3.5 border border-theme">
+            <div class="text-[11px] font-semibold uppercase muted">Текстовые отчёты</div>
+            <div class="text-2xl font-extrabold mt-1 tabular-nums">${st.reportsCompleted.length}/${st.textReportsAll.length}</div>
+            <div class="text-[11px] muted">подтверждено</div>
+          </div>
+          <div class="subtle-bg rounded-xl p-3.5 border border-theme">
+            <div class="text-[11px] font-semibold uppercase muted">Заполнения таблиц</div>
+            <div class="text-2xl font-extrabold mt-1 tabular-nums">${st.weeklyEntries.length}</div>
+            <div class="text-[11px] muted">строк в неделях</div>
+          </div>
+          <div class="subtle-bg rounded-xl p-3.5 border border-theme">
+            <div class="text-[11px] font-semibold uppercase muted">Тайный покупатель</div>
+            <div class="text-2xl font-extrabold mt-1 tabular-nums">${st.mysteryAvg !== null ? `${st.mysteryAvg}/100` : '—'}</div>
+            <div class="text-[11px] muted">${st.mysteryList.length} проверок</div>
+          </div>
+        </div>
+
+        <!-- 1. Задачи -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-base">✅ Участие в задачах</h4>
+            <span class="text-xs muted">Прогресс: <b>${st.tasksCompletionPct}%</b></span>
+          </div>
+          <div class="w-full h-2 rounded-full subtle-bg overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${st.tasksCompletionPct}%; background: var(--ok);"></div>
+          </div>
+          <div class="space-y-2">
+            ${st.tasksAll.map(t => {
+              const done = Boolean(t.completedBy?.[st.key]);
+              const statusColor = t.status === 'Готово' ? 'var(--ok)' : t.status === 'В работе' ? 'var(--warn)' : 'var(--text-muted)';
+              return `
+                <div class="rounded-xl p-3 border border-theme flex flex-wrap items-center justify-between gap-3 ${done ? '' : 'subtle-bg'}"
+                     style="${done ? 'background: color-mix(in srgb, var(--ok) 8%, transparent); border-color: color-mix(in srgb, var(--ok) 35%, transparent);' : ''}">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-semibold">${escapeHtml(t.title)}</div>
+                    <div class="text-[11px] muted mt-0.5">Срок: ${escapeHtml(t.due || '—')} • Статус задачи: <b style="color:${statusColor}">${escapeHtml(t.status)}</b></div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${canEditOwn ? `
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-lg border border-theme" style="background: var(--bg-card);">
+                        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTaskMemberFromStats(${t.id}, '${st.key}', this.checked)" class="rounded" style="accent-color: var(--ok);" />
+                        <span>${done ? 'Выполнено' : 'Отметить'}</span>
+                      </label>
+                    ` : `
+                      <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="color:${done ? 'var(--ok)' : 'var(--text-muted)'}; background: color-mix(in srgb, ${done ? 'var(--ok)' : 'var(--text-muted)'} 12%, transparent);">
+                        ${done ? '✔ Отмечено' : 'Ожидает отметки'}
+                      </span>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('') || '<div class="text-sm muted">Задач пока нет</div>'}
+          </div>
+        </div>
+
+        <!-- 2. Текстовые отчёты -->
+        <div class="space-y-3">
+          <h4 class="font-bold text-base">📄 Ответы и отметки в текстовых отчётах</h4>
+          <div class="space-y-2">
+            ${st.textReportsAll.map(r => {
+              const done = Boolean(r.completedBy?.[st.key]);
+              return `
+                <div class="rounded-xl p-3 border border-theme flex flex-wrap items-center justify-between gap-3 ${done ? '' : 'subtle-bg'}"
+                     style="${done ? 'background: color-mix(in srgb, var(--ok) 8%, transparent); border-color: color-mix(in srgb, var(--ok) 35%, transparent);' : ''}">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-semibold">${escapeHtml(r.title)}</div>
+                    <div class="text-xs muted mt-0.5 line-clamp-2">${escapeHtml(r.text)}</div>
+                    <div class="text-[10px] muted mt-1">${escapeHtml(r.createdAt || '')}</div>
+                  </div>
+                  <div class="shrink-0">
+                    ${canEditOwn ? `
+                      <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-lg border border-theme" style="background: var(--bg-card);">
+                        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleReportMemberFromStats(${r.id}, '${st.key}', this.checked)" class="rounded" style="accent-color: var(--ok);" />
+                        <span>${done ? 'Подтверждено' : 'Отметить'}</span>
+                      </label>
+                    ` : `
+                      <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="color:${done ? 'var(--ok)' : 'var(--text-muted)'}; background: color-mix(in srgb, ${done ? 'var(--ok)' : 'var(--text-muted)'} 12%, transparent);">
+                        ${done ? '✔ Отмечено' : 'Не отмечено'}
+                      </span>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('') || '<div class="text-sm muted">Текстовых отчётов пока нет</div>'}
+          </div>
+        </div>
+
+        <!-- 3. Заполнения в таблицах по неделям -->
+        <div class="space-y-3">
+          <h4 class="font-bold text-base">📋 Заполнения в таблицах по неделям</h4>
+          ${st.weeklyEntries.length ? `
+            <div class="space-y-2.5">
+              ${st.weeklyEntries.map(entry => `
+                <div class="rounded-xl p-3.5 border border-theme subtle-bg space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold" style="color: var(--brand-color);">${escapeHtml(entry.weekTitle)} • Строка #${entry.rowNum}</span>
+                    <span class="muted">${entry.updatedByMe ? 'Обновил(а) лично' : `Обновил: ${escapeHtml(entry.updatedBy)}`} ${entry.updatedAt ? `• ${escapeHtml(entry.updatedAt)}` : ''}</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    ${entry.pairs.map(p => `
+                      <div class="rounded-lg px-2.5 py-1.5 border border-theme" style="background: var(--bg-card);">
+                        <div class="text-[10px] uppercase muted font-semibold truncate">${escapeHtml(p.col)}</div>
+                        <div class="text-xs font-medium mt-0.5 break-words">${p.val ? escapeHtml(p.val) : '—'}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="flex justify-end">
+                    <button type="button" onclick="closeMemberStats(); selectWeek('${escapeHtml(entry.weekId)}'); switchTab('weeks');" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--brand-color);">
+                      Открыть таблицу недели →
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<div class="text-sm muted rounded-xl p-4 border border-theme subtle-bg">Пока нет строк в таблицах по неделям, связанных с этим сотрудником.</div>'}
+        </div>
+
+        <!-- 4. Тайный покупатель -->
+        <div class="space-y-3">
+          <h4 class="font-bold text-base">🕵️ Проверки «Тайный покупатель»</h4>
+          ${st.mysteryList.length ? `
+            <div class="space-y-2">
+              ${st.mysteryList.map(m => {
+                const score = Number(m.score) || 0;
+                const pass = Number(m.passScore ?? 85);
+                const passed = score >= pass;
+                const c = passed ? 'var(--ok)' : 'var(--bad)';
+                return `
+                  <div class="rounded-xl p-3 border border-theme subtle-bg flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-sm">${escapeHtml(m.store)}</div>
+                      ${m.comment ? `<div class="text-xs muted mt-0.5">${escapeHtml(m.comment)}</div>` : ''}
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-lg font-extrabold tabular-nums" style="color:${c};">${score}/100</div>
+                      <div class="text-[10px] font-bold" style="color:${c};">${passed ? 'Пройдено' : 'Ниже проходного'}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : '<div class="text-sm muted rounded-xl p-4 border border-theme subtle-bg">Проверок тайного покупателя для этого сотрудника не найдено.</div>'}
+        </div>
+
+        ${st.overviewNotesByUser.length ? `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-base">📢 Заметки, опубликованные сотрудником</h4>
+            <div class="space-y-2">
+              ${st.overviewNotesByUser.map(n => `
+                <div class="rounded-xl p-3 border border-theme subtle-bg text-sm">${escapeHtml(n.text)}</div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      modal.classList.remove('hidden');
+    };
+
+    window.closeMemberStats = () => {
+      openStatsEmail = null;
+      document.getElementById('member-stats-modal')?.classList.add('hidden');
+    };
+
+    window.toggleTaskMemberFromStats = async (taskId, memberKey, checked) => {
+      await window.toggleTaskMember(taskId, memberKey, checked);
+      if (openStatsEmail) window.openMemberStats(openStatsEmail);
+    };
+
+    window.toggleReportMemberFromStats = async (reportId, memberKey, checked) => {
+      await window.toggleReportMember(reportId, memberKey, checked);
+      if (openStatsEmail) window.openMemberStats(openStatsEmail);
+    };
+
+    // ============ Command Palette ============
+    window.openCmdk = () => {
+      const modal = document.getElementById('cmdk-modal');
+      const input = document.getElementById('cmdk-input');
+      if (!modal || !input) return;
+      modal.classList.remove('hidden');
+      input.value = '';
+      renderCmdkList();
+      setTimeout(() => input.focus(), 10);
+    };
+    window.closeCmdk = () => {
+      document.getElementById('cmdk-modal')?.classList.add('hidden');
+    };
+    window.renderCmdkList = () => {
+      const q = (document.getElementById('cmdk-input')?.value || '').trim().toLowerCase();
+      const actions = [
+        ...NAV_ITEMS.filter(n => !n.adminOnly || currentUser?.role === 'admin').map(n => ({
+          icon: n.icon,
+          label: `Перейти: ${n.label}`,
+          hint: 'Раздел',
+          run: () => switchTab(n.tab)
+        })),
+        ...(state.users || []).map(u => ({
+          icon: '👤',
+          label: `Статистика: ${u.name}`,
+          hint: 'Сотрудник',
+          run: () => openMemberStats(u.email)
+        })),
+        { icon: '❄️', label: 'Переключить снег', hint: 'Эффект', run: () => toggleSnow() },
+        { icon: '⬇️', label: 'Экспорт текущей недели в CSV', hint: 'Файл', run: () => { switchTab('weeks'); exportWeekCsv(); } },
+        { icon: '🖨️', label: 'Печать страницы', hint: 'PDF', run: () => window.print() },
+        { icon: '⏻', label: 'Выйти из аккаунта', hint: 'Сессия', run: () => doLogout() }
+      ].filter(a => !q || a.label.toLowerCase().includes(q) || a.hint.toLowerCase().includes(q));
+
+      const list = document.getElementById('cmdk-list');
+      if (!list) return;
+      list.innerHTML = actions.map((a, idx) => `
+        <button type="button" data-cmdk-idx="${idx}" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-[var(--bg-subtle)] cursor-pointer text-left">
+          <span class="flex items-center gap-2.5"><span>${a.icon}</span><span class="font-medium">${escapeHtml(a.label)}</span></span>
+          <span class="kbd">${escapeHtml(a.hint)}</span>
+        </button>
+      `).join('') || '<div class="p-4 text-center text-xs muted">Ничего не найдено</div>';
+
+      list.querySelectorAll('button[data-cmdk-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = actions[Number(btn.dataset.cmdkIdx)];
+          closeCmdk();
+          item?.run();
+        });
+      });
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const modal = document.getElementById('cmdk-modal');
+        if (modal && !modal.classList.contains('hidden')) closeCmdk();
+        else if (currentUser) openCmdk();
+      } else if (e.key === 'Escape') {
+        closeCmdk();
+        closeLightbox();
+        closeMemberStats();
+      } else if (e.key === '/' && currentUser && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        if (currentTab === 'tasks') {
+          e.preventDefault();
+          const inp = document.getElementById('task-search-input');
+          inp?.focus();
+        }
+      }
+    });
+
+    // ============ Тосты ============
     function toast(message, opts = {}) {
       const wrap = document.getElementById('toast-wrap');
       const el = document.createElement('div');
@@ -559,7 +998,7 @@
         if (dismissed) return;
         dismissed = true;
         el.classList.add('leaving');
-        setTimeout(() => el.remove(), 260);
+        setTimeout(() => el.remove(), 240);
       }
       setTimeout(dismiss, opts.duration || 3500);
     }
@@ -589,7 +1028,6 @@
     const adminPassWrap = document.getElementById('admin-pass-wrap');
     const authError = document.getElementById('auth-error');
 
-    // Подсказки почт из белого списка
     document.getElementById('whitelist-hints').innerHTML = state.users
       .map(u => `<option value="${escapeHtml(u.email)}">`)
       .join('');
@@ -642,6 +1080,7 @@
     function doLogout() {
       sessionStorage.removeItem('mx_user_email');
       currentUser = null;
+      closeMemberStats();
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
       loginEmailInput.value = '';
@@ -656,7 +1095,7 @@
       document.getElementById('sidebar-nav').innerHTML = items.map(n => `
         <button data-tab="${n.tab}" class="nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer text-left w-full">
           <span class="text-base w-5 text-center">${n.icon}</span><span>${n.label}</span>
-          ${n.tab === 'tasks' ? `<span id="nav-task-count" class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn);"></span>` : ''}
+          ${n.tab === 'tasks' ? `<span id="nav-task-count" class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn);"></span>` : ''}
         </button>
       `).join('');
       document.getElementById('mobile-tabs').innerHTML = items.map(n => `
@@ -686,7 +1125,6 @@
       switchTab(currentTab);
     }
 
-    // ============ НАВИГАЦИЯ ============
     function switchTab(tab) {
       if (tab === 'admin' && currentUser?.role !== 'admin') tab = 'dashboard';
       currentTab = tab;
@@ -701,7 +1139,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ============ Галочки команды ============
     function renderTeamCheckboxes(completedMap = {}, onToggleExpr) {
       const members = (state.users || []).slice(0, 10);
       if (!members.length) return '<div class="text-xs muted">Список команды пуст</div>';
@@ -754,18 +1191,12 @@
       }).join('');
     }
 
-    // ============ РЕНДЕР: ОБЩИЙ ============
     function renderAll() {
       document.getElementById('brand-title').textContent = state.portalTitle;
       document.getElementById('m-brand-title').textContent = state.portalTitle;
       document.getElementById('banner-text').textContent = state.banner;
       applyTheme(state.activeThemeKey);
-      const openTasks = state.tasks.filter(t => t.status !== 'Готово').length;
-      const badge = document.getElementById('nav-task-count');
-      if (badge) {
-        badge.textContent = openTasks || '';
-        badge.style.display = openTasks ? '' : 'none';
-      }
+      updateTaskBadge();
       renderDashboard();
       renderTasks();
       renderReports();
@@ -775,6 +1206,7 @@
       renderSchedule();
       renderWeeklyTables();
       if (currentUser && currentUser.role === 'admin') renderAdmin();
+      if (openStatsEmail) openMemberStats(openStatsEmail);
     }
 
     // ============ ДАШБОРД ============
@@ -793,6 +1225,11 @@
       const dashOffset = CIRC * (1 - Math.min(pct, 100) / 100);
       const ringColor = pct >= 90 ? 'var(--ok)' : pct >= 70 ? 'var(--warn)' : 'var(--bad)';
 
+      const members = state.users.slice(0, 10);
+      const totalChecksPossible = Math.max(1, state.tasks.length * members.length);
+      const totalChecksDone = state.tasks.reduce((sum, t) => sum + members.filter(u => t.completedBy?.[getMemberKey(u)]).length, 0);
+      const engagementPct = Math.round((totalChecksDone / totalChecksPossible) * 100);
+
       const statCard = (label, value, sub, icon) => `
         <div class="card card-hover p-5 flex items-start gap-4">
           <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 subtle-bg">${icon}</div>
@@ -808,6 +1245,10 @@
           <div>
             <h2 class="text-2xl font-bold">${greetByTime()}, ${escapeHtml(firstName || 'коллега')}</h2>
             <p class="text-sm muted mt-1">${fmtDate()} • ${escapeHtml(currentUser?.store || '')}</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="switchTab('tasks')" class="btn-brand px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">+ К задачам</button>
+            <button type="button" onclick="openCmdk()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">⌘K Команды</button>
           </div>
         </div>
 
@@ -832,20 +1273,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           ${statCard('Задачи', `${openTasks} активных`, `Всего: ${state.tasks.length} • готово: ${doneTasks}`, '✅')}
           ${statCard('Тайный покупатель', `${avgMystery} / 100`, `Проверок: ${state.mystery.length}`, '🕵️')}
-          ${statCard('Команда', `${state.users.length} / 10`, 'пользователей в белом списке', '👥')}
+          ${statCard('Вовлечённость', `${engagementPct}%`, `${totalChecksDone} отметок из ${totalChecksPossible}`, '⚡')}
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <div class="card p-6 space-y-3">
-            <h3 class="font-bold text-lg">📌 Последние задачи</h3>
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-lg">📌 Активные задачи</h3>
+              <button type="button" onclick="switchTab('tasks')" class="text-xs font-semibold hover:underline cursor-pointer" style="color: var(--brand-color);">Все задачи →</button>
+            </div>
             <div class="space-y-2">
               ${state.tasks.slice(0, 4).map(t => {
-                const doneCount = state.users.slice(0, 10).filter(u => t.completedBy?.[getMemberKey(u)]).length;
+                const doneCount = members.filter(u => t.completedBy?.[getMemberKey(u)]).length;
                 return `
                   <button onclick="switchTab('tasks')" class="w-full text-left subtle-bg rounded-xl p-3 flex items-center justify-between gap-3 hover:opacity-80 transition cursor-pointer">
                     <div class="min-w-0">
                       <div class="text-sm font-medium truncate">${escapeHtml(t.title)}</div>
-                      <div class="text-[11px] muted mt-0.5">Отметили: ${doneCount} / ${Math.min(state.users.length, 10)}</div>
+                      <div class="text-[11px] muted mt-0.5">Срок: ${escapeHtml(t.due || '—')} • Отметили: ${doneCount} / ${members.length}</div>
                     </div>
                     <span class="text-[10px] font-bold px-2 py-1 rounded-full shrink-0 whitespace-nowrap"
                       style="${t.status === 'Готово'
@@ -907,7 +1351,9 @@
     // ============ ЗАДАЧИ ============
     function renderTasks() {
       const isAdmin = currentUser?.role === 'admin';
-      const totalMembers = Math.min(state.users.length, 10);
+      const members = state.users.slice(0, 10);
+      const totalMembers = Math.max(1, members.length);
+      const myKey = currentUser ? getMemberKey(currentUser) : '';
 
       let filtered = state.tasks;
       if (taskFilter !== 'Все') filtered = filtered.filter(t => t.status === taskFilter);
@@ -916,10 +1362,69 @@
         filtered = filtered.filter(t => (t.title + ' ' + (t.due || '')).toLowerCase().includes(q));
       }
 
+      const renderTaskCard = (t) => {
+        const map = t.completedBy || {};
+        const doneCount = members.filter(u => map[getMemberKey(u)]).length;
+        const pctDone = Math.round((doneCount / totalMembers) * 100);
+        const iAmDone = Boolean(map[myKey]);
+        return `
+          <div class="card p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-base">${escapeHtml(t.title)}</div>
+                <div class="text-xs muted mt-1">Срок: <b>${escapeHtml(t.due || 'Без срока')}</b> • Отметили: <b>${doneCount} / ${members.length}</b></div>
+                <div class="mt-2 w-full sm:w-56 h-1.5 rounded-full subtle-bg overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width:${pctDone}%; background: var(--ok);"></div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleTaskMember(${t.id}, '${myKey}', ${!iAmDone})"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-theme cursor-pointer btn-ghost"
+                  style="${iAmDone ? 'border-color: var(--ok); color: var(--ok);' : ''}">
+                  ${iAmDone ? '✓ Отмечено мной' : 'Отметить за себя'}
+                </button>
+                <select onchange="updateTaskStatus(${t.id}, this.value)" class="subtle-bg border border-theme rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                  <option ${t.status === 'Ожидает' ? 'selected' : ''}>Ожидает</option>
+                  <option ${t.status === 'В работе' ? 'selected' : ''}>В работе</option>
+                  <option ${t.status === 'Готово' ? 'selected' : ''}>Готово</option>
+                </select>
+                ${isAdmin ? `<button onclick="deleteTask(${t.id})" class="text-xs hover:underline cursor-pointer" style="color: var(--bad);">Удалить</button>` : ''}
+              </div>
+            </div>
+            ${renderTeamCheckboxes(map, (memberKey, valExpr) => `toggleTaskMember(${t.id}, '${memberKey}', ${valExpr})`)}
+          </div>
+        `;
+      };
+
+      const kanbanHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          ${['Ожидает', 'В работе', 'Готово'].map(col => {
+            const items = filtered.filter(t => t.status === col);
+            return `
+              <div class="card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">${col}</span>
+                  <span class="kbd">${items.length}</span>
+                </div>
+                <div class="space-y-3">
+                  ${items.map(renderTaskCard).join('') || '<div class="text-xs muted text-center py-4">Пусто</div>'}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
       document.getElementById('tab-tasks').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl font-bold">Задачи команды</h2>
-          <span class="text-xs muted">${filtered.length} из ${state.tasks.length}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs muted">${filtered.length} из ${state.tasks.length}</span>
+            <div class="inline-flex rounded-xl border border-theme p-0.5 subtle-bg">
+              <button type="button" onclick="setTaskView('list')" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${taskView === 'list' ? 'btn-brand' : ''}">Список</button>
+              <button type="button" onclick="setTaskView('kanban')" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${taskView === 'kanban' ? 'btn-brand' : ''}">Канбан</button>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -927,8 +1432,7 @@
             <button class="chip ${taskFilter === f ? 'on' : ''}" onclick="setTaskFilter('${f}')">${f}</button>
           `).join('')}
           <div class="relative flex-1 min-w-[180px] max-w-xs ml-auto">
-            <input value="${escapeHtml(taskSearch)}" oninput="setTaskSearch(this.value)" placeholder="🔍 Поиск по задачам..." class="input-field py-2 pl-9 text-sm" />
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm muted">🔍</span>
+            <input id="task-search-input" value="${escapeHtml(taskSearch)}" oninput="setTaskSearch(this.value)" placeholder="Поиск по задачам (/)..." class="input-field py-2 text-sm" />
           </div>
         </div>
 
@@ -943,40 +1447,22 @@
           </form>
         ` : ''}
 
-        <div class="space-y-4">
-          ${filtered.map(t => {
-            const map = t.completedBy || {};
-            const doneCount = state.users.slice(0, 10).filter(u => map[getMemberKey(u)]).length;
-            const pctDone = Math.round((doneCount / totalMembers) * 100);
-            return `
-              <div class="card p-5 space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1">
-                    <div class="font-bold text-base">${escapeHtml(t.title)}</div>
-                    <div class="text-xs muted mt-1">Срок: <b>${escapeHtml(t.due || 'Без срока')}</b> • Отметили: <b>${doneCount} / ${totalMembers}</b></div>
-                    <div class="mt-2 w-full sm:w-56 h-1.5 rounded-full subtle-bg overflow-hidden">
-                      <div class="h-full rounded-full transition-all duration-500" style="width:${pctDone}%; background: var(--ok);"></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <select onchange="updateTaskStatus(${t.id}, this.value)" class="subtle-bg border border-theme rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
-                      <option ${t.status === 'Ожидает' ? 'selected' : ''}>Ожидает</option>
-                      <option ${t.status === 'В работе' ? 'selected' : ''}>В работе</option>
-                      <option ${t.status === 'Готово' ? 'selected' : ''}>Готово</option>
-                    </select>
-                    ${isAdmin ? `<button onclick="deleteTask(${t.id})" class="text-xs hover:underline cursor-pointer" style="color: var(--bad);">Удалить</button>` : ''}
-                  </div>
-                </div>
-                ${renderTeamCheckboxes(map, (memberKey, valExpr) => `toggleTaskMember(${t.id}, '${memberKey}', ${valExpr})`)}
-              </div>
-            `;
-          }).join('') || `<div class="card p-8 text-center text-sm muted">Ничего не найдено. ${isAdmin ? 'Создайте первую задачу выше.' : ''}</div>`}
-        </div>
+        ${taskView === 'kanban' ? kanbanHtml : `
+          <div class="space-y-4">
+            ${filtered.map(renderTaskCard).join('') || `<div class="card p-8 text-center text-sm muted">Ничего не найдено. ${isAdmin ? 'Создайте первую задачу выше.' : ''}</div>`}
+          </div>
+        `}
       `;
     }
 
+    window.setTaskView = (v) => { taskView = v; renderTasks(); };
     window.setTaskFilter = (f) => { taskFilter = f; renderTasks(); };
-    window.setTaskSearch = (v) => { taskSearch = v; renderTasks(); const inp = document.querySelector('#tab-tasks input[oninput^="setTaskSearch"]'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } };
+    window.setTaskSearch = (v) => {
+      taskSearch = v;
+      renderTasks();
+      const inp = document.getElementById('task-search-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    };
 
     window.addTaskForm = async (e) => {
       e.preventDefault();
@@ -997,6 +1483,7 @@
       await persistState();
       renderTasks();
       renderDashboard();
+      renderTeam();
       updateTaskBadge();
     };
 
@@ -1125,9 +1612,7 @@
                 <p class="text-sm whitespace-pre-line">${escapeHtml(rep.text)}</p>
                 ${safePhoto ? `
                   <div class="pt-1">
-                    <a href="${safePhoto}" target="_blank" rel="noopener noreferrer">
-                      <img src="${safePhoto}" alt="${escapeHtml(rep.title)}" loading="lazy" class="max-h-80 rounded-xl border border-theme object-contain" />
-                    </a>
+                    <img src="${safePhoto}" alt="${escapeHtml(rep.title)}" loading="lazy" onclick="openLightbox('${safePhoto}')" class="max-h-80 rounded-xl border border-theme object-contain cursor-zoom-in" />
                   </div>
                 ` : ''}
                 ${renderTeamCheckboxes(map, (memberKey, valExpr) => `toggleReportMember(${rep.id}, '${memberKey}', ${valExpr})`)}
@@ -1218,6 +1703,7 @@
       rep.completedBy[memberKey] = Boolean(checked);
       await persistState();
       renderReports();
+      renderTeam();
     };
 
     window.saveReportSales = async (id) => {
@@ -1262,8 +1748,16 @@
     // ============ ПРОВЕРКИ ТОЧЕК ============
     function renderAudits() {
       const isAdmin = currentUser?.role === 'admin';
+      const q = auditSearch.trim().toLowerCase();
+      const list = q
+        ? state.audits.filter(a => (a.store + ' ' + a.note + ' ' + a.status).toLowerCase().includes(q))
+        : state.audits;
+
       document.getElementById('tab-audits').innerHTML = `
-        <h2 class="text-2xl font-bold">Проверки торговых точек</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl font-bold">Проверки торговых точек</h2>
+          <input id="audit-search-input" value="${escapeHtml(auditSearch)}" oninput="setAuditSearch(this.value)" placeholder="Поиск по ТЦ или статусу..." class="input-field max-w-xs py-2 text-sm" />
+        </div>
         ${isAdmin ? `
           <form onsubmit="addAuditEntry(event)" class="card p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 no-print">
             <input id="audit-store-input" required placeholder="ТЦ / точка" class="input-field" />
@@ -1273,7 +1767,7 @@
           </form>
         ` : ''}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${state.audits.map(a => {
+          ${list.map(a => {
             const num = parseInt(a.score, 10);
             const color = num >= 95 ? 'var(--ok)' : num >= 85 ? 'var(--warn)' : 'var(--bad)';
             return `
@@ -1289,10 +1783,17 @@
                 </div>
               </div>
             `;
-          }).join('') || '<div class="card p-8 text-center text-sm muted md:col-span-2">Проверок пока нет</div>'}
+          }).join('') || '<div class="card p-8 text-center text-sm muted md:col-span-2">Проверок не найдено</div>'}
         </div>
       `;
     }
+
+    window.setAuditSearch = (v) => {
+      auditSearch = v;
+      renderAudits();
+      const inp = document.getElementById('audit-search-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    };
 
     window.addAuditEntry = async (e) => {
       e.preventDefault();
@@ -1334,9 +1835,15 @@
       if (mysteryFilter === 'Пройдено') filtered = filtered.filter(m => Number(m.score) >= Number(m.passScore ?? 85));
       if (mysteryFilter === 'Провал') filtered = filtered.filter(m => Number(m.score) < Number(m.passScore ?? 85));
 
+      const passCount = (state.mystery || []).filter(m => Number(m.score) >= Number(m.passScore ?? 85)).length;
+      const passRate = state.mystery.length ? Math.round((passCount / state.mystery.length) * 100) : 0;
+
       document.getElementById('tab-mystery').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-2xl font-bold">Тайный покупатель</h2>
+          <div>
+            <h2 class="text-2xl font-bold">Тайный покупатель</h2>
+            <p class="text-xs muted mt-0.5">Успешность прохождения: <b>${passRate}%</b> (${passCount} из ${state.mystery.length})</p>
+          </div>
           ${isAdmin ? `
             <button onclick="toggleMysteryForm()" class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">+ Добавить проверку</button>
           ` : ''}
@@ -1445,8 +1952,19 @@
     // ============ КОМАНДА ============
     function renderTeam() {
       const isAdmin = currentUser?.role === 'admin';
+      const q = teamSearch.trim().toLowerCase();
+      const users = q
+        ? state.users.filter(u => (u.name + ' ' + u.email + ' ' + (u.store || '') + ' ' + (u.role || '')).toLowerCase().includes(q))
+        : state.users;
+
       document.getElementById('tab-team').innerHTML = `
-        <h2 class="text-2xl font-bold">Команда с доступом (${state.users.length}/10)</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold">Команда с доступом (${state.users.length}/10)</h2>
+            <p class="text-xs muted mt-0.5">Нажмите на карточку сотрудника, чтобы открыть его полную статистику</p>
+          </div>
+          <input id="team-search-input" value="${escapeHtml(teamSearch)}" oninput="setTeamSearch(this.value)" placeholder="Поиск по имени или региону..." class="input-field max-w-xs py-2 text-sm" />
+        </div>
         ${isAdmin ? `
           <form onsubmit="addTeamNote(event)" class="card p-4 flex flex-col sm:flex-row gap-2 no-print">
             <input id="team-note-input" required placeholder="Добавить текстовую заметку для команды..." class="input-field" />
@@ -1462,24 +1980,49 @@
           `).join('')}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${state.users.map(u => `
-            <div class="card card-hover p-4 flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background: var(--brand-color);">
-                ${escapeHtml((u.name || '?').charAt(0).toUpperCase())}
+          ${users.map(u => {
+            const st = getMemberStats(u);
+            return `
+              <div onclick="openMemberStats('${escapeHtml(u.email)}')" class="card card-hover p-4 cursor-pointer space-y-3" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberStats('${escapeHtml(u.email)}');}">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background: var(--brand-color);">
+                    ${escapeHtml((u.name || '?').charAt(0).toUpperCase())}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-semibold text-sm truncate">${escapeHtml(u.name)}</div>
+                    <div class="text-xs muted truncate">${escapeHtml(u.email)}</div>
+                    <div class="text-[11px] muted">${escapeHtml(u.store || 'Торговая точка')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); copyEmail('${escapeHtml(u.email)}')" class="btn-ghost px-2 py-1 rounded-lg text-[11px] cursor-pointer" title="Скопировать email">Копировать</button>
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-lg subtle-bg">${u.role === 'admin' ? 'Админ' : (u.role || 'Участник')}</span>
+                  </div>
+                </div>
+                <div class="pt-2.5 border-t border-theme flex flex-wrap items-center justify-between gap-2 text-[11px] muted">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span>Задачи: <b style="color: var(--text-main);">${st.tasksCompleted.length}/${st.tasksAll.length}</b></span>
+                    <span>Отчёты: <b style="color: var(--text-main);">${st.reportsCompleted.length}/${st.textReportsAll.length}</b></span>
+                    <span>Таблицы: <b style="color: var(--text-main);">${st.weeklyEntries.length}</b></span>
+                  </div>
+                  <span class="font-semibold" style="color: var(--brand-color);">Статистика →</span>
+                </div>
               </div>
-              <div class="min-w-0 flex-1">
-                <div class="font-semibold text-sm truncate">${escapeHtml(u.name)}</div>
-                <div class="text-xs muted truncate">${escapeHtml(u.email)}</div>
-                <div class="text-[11px] muted">${escapeHtml(u.store || 'Торговая точка')}</div>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <span class="text-[10px] font-bold uppercase px-2 py-1 rounded-lg subtle-bg">${u.role === 'admin' ? 'Админ' : (u.role || 'Участник')}</span>
-              </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       `;
     }
+
+    window.setTeamSearch = (v) => {
+      teamSearch = v;
+      renderTeam();
+      const inp = document.getElementById('team-search-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    };
+
+    window.copyEmail = (email) => {
+      navigator.clipboard?.writeText(email).then(() => toast(`Скопировано: ${email}`)).catch(() => toast(email));
+    };
 
     window.addTeamNote = async (e) => {
       e.preventDefault();
@@ -1514,7 +2057,10 @@
       document.getElementById('tab-schedule').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl font-bold">График работы</h2>
-          ${isAdmin ? '<label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer no-print">📤 Загрузить фото для просмотра<input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" /></label>' : ''}
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="openLightbox('${escapeHtml(imgSrc)}')" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">🔍 На весь экран</button>
+            ${isAdmin ? '<label class="btn-brand px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">📤 Загрузить фото для просмотра<input type="file" accept="image/*" class="hidden" onchange="previewSchedulePhoto(this)" /></label>' : ''}
+          </div>
         </div>
 
         ${isAdmin ? `
@@ -1534,7 +2080,7 @@
         </div>
 
         <div class="card p-4 sm:p-6">
-          <img id="schedule-img" src="${imgSrc}" alt="График работы" class="w-full h-auto rounded-xl border border-theme object-contain" onerror="this.style.display='none';document.getElementById('schedule-empty').classList.remove('hidden');" />
+          <img id="schedule-img" src="${imgSrc}" alt="График работы" onclick="openLightbox(this.src)" class="w-full h-auto rounded-xl border border-theme object-contain cursor-zoom-in" onerror="this.style.display='none';document.getElementById('schedule-empty').classList.remove('hidden');" />
           <div id="schedule-empty" class="hidden text-center py-12 muted text-sm">Фото графика ещё не загружено. Загрузите файл <b>Grafik.png</b> в репозиторий GitHub рядом с <code>index.html</code>.</div>
           ${isAdmin ? '<p class="text-xs muted mt-3 no-print">💡 Кнопка выше показывает фото только в вашем браузере. Для всей команды обновите файл <b>Grafik.png</b> в репозитории.</p>' : ''}
         </div>
@@ -1580,7 +2126,7 @@
     // ============ ТАБЛИЦЫ ПО НЕДЕЛЯМ ============
     function ensureWeeklyTables() {
       if (!Array.isArray(state.weeklyTables) || !state.weeklyTables.length) {
-        state.weeklyTables = structuredClone(DEFAULT_STATE.weeklyTables);
+        state.weeklyTables = cloneDefault().weeklyTables;
       }
       if (!activeWeekId || !state.weeklyTables.some(w => w.id === activeWeekId)) {
         activeWeekId = state.weeklyTables[0].id;
@@ -1596,11 +2142,17 @@
         : ['Колонка 1', 'Колонка 2', 'Колонка 3'];
       const rows = Array.isArray(week.rows) ? week.rows : [];
 
+      const filledRows = rows.filter(r => (r.cells || []).some(v => String(v || '').trim() !== '')).length;
+      const colSums = cols.map((_, cIdx) => {
+        const nums = rows.map(r => Number(String(r.cells?.[cIdx] ?? '').replace(',', '.'))).filter(n => !Number.isNaN(n) && Number.isFinite(n));
+        return nums.length ? nums.reduce((a, b) => a + b, 0) : null;
+      });
+
       document.getElementById('tab-weeks').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold">Таблица по неделям</h2>
-            <p class="text-xs muted mt-0.5">Заполняйте строки текущей недели. Enter — переход к ячейке ниже.</p>
+            <p class="text-xs muted mt-0.5">Заполнено строк: <b>${filledRows} / ${rows.length}</b> • Enter — переход к ячейке ниже.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="exportWeekCsv()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer btn-ghost">⬇️ Скачать CSV</button>
@@ -1696,6 +2248,15 @@
                   `;
                 }).join('')}
               </tbody>
+              ${colSums.some(v => v !== null) ? `
+                <tfoot>
+                  <tr class="border-t border-theme subtle-bg font-bold text-xs">
+                    <td class="py-2 px-2 muted">Σ</td>
+                    ${colSums.map(sum => `<td class="py-2 px-2.5 tabular-nums">${sum !== null ? sum : '—'}</td>`).join('')}
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              ` : ''}
             </table>
           </div>
         </div>
@@ -1743,9 +2304,10 @@
       const [removed] = week.rows.splice(idx, 1);
       await persistState();
       renderWeeklyTables();
+      renderTeam();
       toast('Строка удалена', {
         actionLabel: 'Отменить',
-        onAction: async () => { week.rows.splice(idx, 0, removed); await persistState(); renderWeeklyTables(); }
+        onAction: async () => { week.rows.splice(idx, 0, removed); await persistState(); renderWeeklyTables(); renderTeam(); }
       });
     };
 
@@ -1777,6 +2339,7 @@
       row.updatedAt = new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       await persistState();
       renderWeeklyTables();
+      renderTeam();
       const inp = document.querySelector(`input[data-row="${rowId}"][data-col="${colIdx}"]`);
       if (inp) {
         inp.classList.add('cell-flash');
@@ -1826,7 +2389,7 @@
         [...cols, 'Кто обновил', 'Когда'].map(esc).join(';'),
         ...(week.rows || []).map(r => [...cols.map((_, i) => r.cells?.[i] ?? ''), r.updatedBy || '', r.updatedAt || ''].map(esc).join(';'))
       ];
-      const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1911,9 +2474,7 @@
         </div>
 
         <div class="card p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-lg">💾 Резервная копия данных</h3>
-          </div>
+          <h3 class="font-bold text-lg">💾 Резервная копия данных</h3>
           <div class="flex flex-wrap gap-2">
             <button onclick="exportBackup()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer btn-ghost">⬇️ Экспорт JSON</button>
             <label class="px-4 py-2 rounded-xl text-xs font-semibold border border-theme subtle-bg cursor-pointer btn-ghost">⬆️ Импорт JSON
@@ -2051,7 +2612,7 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!data || !Array.isArray(data.users)) throw new Error('bad format');
-          state = { ...structuredClone(DEFAULT_STATE), ...data };
+          state = { ...cloneDefault(), ...data };
           activeWeekId = null;
           await persistState();
           applyTheme(state.activeThemeKey);
@@ -2268,6 +2829,7 @@
       }
       if (changed) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setSyncStatus('ok', 'Синхронизировано');
         const activeTag = document.activeElement?.tagName;
         const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
         if (typeof renderAll === 'function' && currentUser && !isTyping) {
@@ -2276,6 +2838,8 @@
           switchTab(currentTab);
         }
       }
+    }, () => {
+      setSyncStatus('err', 'Офлайн-режим');
     });
   </script>
 </body>
